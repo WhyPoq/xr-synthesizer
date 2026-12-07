@@ -9,12 +9,17 @@ const RANGES = {
 	&"waveform": Vector2(0, 3),
 	&"filter_enabled": Vector2(0, 1),
 	&"envelope_enabled": Vector2(0, 1),
+	&"filter_envelope_enabled": Vector2(0, 1),
 	&"output_gain": Vector2(0.0, 1.0),
 	&"filter_cutoff_hz": Vector2(20.0, 20000.0),
 	&"attack_seconds": Vector2(0.01, 5.0),
 	&"decay_seconds": Vector2(0.01, 5.0),
 	&"sustain_level": Vector2(0.0, 1.0),
 	&"release_seconds": Vector2(0.01, 5.0),
+	&"filter_attack_seconds": Vector2(0.01, 5.0),
+	&"filter_decay_seconds": Vector2(0.01, 5.0),
+	&"filter_sustain_level": Vector2(0.0, 1.0),
+	&"filter_release_seconds": Vector2(0.01, 5.0),
 }
 
 @export var base_frequency: BaseFrequency = BaseFrequency.MIDDLE
@@ -28,3 +33,9 @@ const RANGES = {
 @export var decay_seconds: float = 0.2
 @export var sustain_level: float = 0.8
 @export var release_seconds: float = 0.3
+
+@export var filter_envelope_enabled: bool = false
+@export var filter_attack_seconds: float = 0.01
+@export var filter_decay_seconds: float = 0.2
+@export var filter_sustain_level: float = 0.5
+@export var filter_release_seconds: float = 0.3

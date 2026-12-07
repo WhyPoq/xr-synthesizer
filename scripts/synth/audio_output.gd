@@ -1,5 +1,5 @@
 class_name SynthAudioOutput
-extends AudioStreamPlayer
+extends AudioStreamPlayer3D
 
 const AudioWorker = preload("res://scripts/synth/audio_worker.gd")
 
@@ -7,7 +7,12 @@ var engine: SynthEngine
 var _worker: RefCounted
 
 
-func _ready() -> void:
+func _init() -> void:
+	max_db = 0.0
+
+
+func start(synth_engine: SynthEngine) -> void:
+	engine = synth_engine
 	SynthWavetables.prepare()
 	var generator := AudioStreamGenerator.new()
 	generator.mix_rate = engine.sample_rate

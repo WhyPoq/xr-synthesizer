@@ -18,13 +18,14 @@ func _run() -> void:
 	assert(_check_scene())
 	var instrument := SynthInstrument.new()
 	instrument.audio_enabled = false
-	for module in ["volume_module", "low_pass_filter_module", "envelope_module", "base_frequency_module", "oscillator_module", "speaker_module", "oscilloscope_module"]:
+	for module in ["volume_module", "low_pass_filter_module", "envelope_module", "filter_envelope_module", "base_frequency_module", "oscillator_module", "speaker_module", "oscilloscope_module"]:
 		instrument.add_child(load("res://scenes/modules/%s.tscn" % module).instantiate())
 	root.add_child(instrument)
 	assert(_check_module_layout(instrument))
 	instrument.parameter_changed.connect(func(_name, _value): changes += 1)
 	assert(await _check_buttons(instrument))
 	assert(await _check_touch(instrument))
+	assert(await _check_midi_button(instrument))
 	assert(await _check_keyboard())
 	var count := 0
 	for node in instrument.find_children("*", "Node3D", true, false):
@@ -43,7 +44,7 @@ func _run() -> void:
 		var middle := lerpf(slider.minimum, slider.maximum, 0.3)
 		instrument.set_parameter(parameter, middle)
 		assert(is_equal_approx(slider.value, middle))
-	assert(count == 6)
+	assert(count == 10)
 	var volume := instrument.get_node("Volume/content/SliderLarge") as SynthSlider
 	var mirror := load("res://scenes/controls/slider_large.tscn").instantiate() as SynthSlider
 	var binding := SynthParameterBinding.new()
@@ -198,6 +199,55 @@ func _check_buttons(instrument: SynthInstrument) -> bool:
 	assert(on_light._material != off_light._material)
 	assert(off_light._material.emission.r > 0.0)
 	assert(on_light._material.emission.g > 0.0)
+	return true
+
+
+func _check_midi_button(instrument: SynthInstrument) -> bool:
+	var switch := instrument.get_node("FilterEnvelope/content/Switch") as SynthSwitch
+	var volume_attack := instrument.patch.attack_seconds
+	var volume_enabled := instrument.patch.envelope_enabled
+	instrument.set_parameter(&"filter_envelope_enabled", false)
+	switch.toggle()
+	assert(instrument.patch.filter_envelope_enabled and instrument.patch.envelope_enabled == volume_enabled)
+	assert(instrument.patch.attack_seconds == volume_attack)
+	var button := instrument.get_node("Speaker/content/TestMidi") as SynthButton
+	var area := button.get_node("TouchArea") as ControlTouchArea
+	var cap := button.motion.target as MeshInstance3D
+	var frame := button.find_child("Frame", true, false) as MeshInstance3D
+	var cap_bounds := cap.global_transform * cap.get_aabb()
+	var frame_bounds := frame.global_transform * frame.get_aabb()
+	assert(cap_bounds.position.z < frame_bounds.end.z) # Idle cap still intersects its housing.
+	var finger := _make_touch_finger()
+	var away := button.global_position + Vector3(0.2, 0, 0.1)
+	finger.global_position = away
+	await _settle()
+	var contact := Vector3(cap_bounds.get_center().x, cap_bounds.get_center().y, cap_bounds.end.z + 0.012)
+	finger.global_position = contact
+	await _settle()
+	assert(finger.get_overlapping_areas().has(area))
+	assert(instrument.engine.is_midi_playing() and button.active)
+	instrument.engine.render(480)
+	assert(instrument.engine._notes.size() == 4)
+	await _settle()
+	assert(instrument.engine.is_midi_playing()) # Remaining inside cannot toggle twice.
+	finger.global_position = area.global_position + Vector3(0, 0, 0.03)
+	await _settle()
+	assert(area._fingers.is_empty() and not area._armed)
+	finger.global_position = contact
+	await _settle()
+	assert(instrument.engine.is_midi_playing()) # Small tracking jitter does not stop playback.
+	finger.global_position = away
+	await _settle()
+	finger.global_position = contact
+	await _settle()
+	assert(not instrument.engine.is_midi_playing() and not button.active)
+	finger.global_position = away
+	await _settle()
+	button.press()
+	instrument.engine.render(425000)
+	await process_frame
+	assert(not button.active and not instrument.get_node("Speaker/content/MidiLight").active)
+	finger.free()
 	return true
 
 

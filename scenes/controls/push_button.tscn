@@ -6,12 +6,15 @@
 [ext_resource type="Script" path="res://scripts/controls/control_motion.gd" id="4_motion"]
 
 [sub_resource type="BoxShape3D" id="TouchShape"]
-size = Vector3(0.02, 0.02, 0.014)
+size = Vector3(0.024, 0.024, 0.024)
 
 [node name="Button" type="Node3D" unique_id=1185921239]
 script = ExtResource("2_button")
 
 [node name="push_button2" parent="." unique_id=16830670 instance=ExtResource("1_ooq1e")]
+
+[node name="Button" parent="push_button2/push_button" index=0]
+scale = Vector3(1, 1, 1.35)
 
 [node name="Motion" type="Node" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("4_motion")
@@ -20,7 +23,7 @@ inactive_offset = Vector3(0, 0, 0.002)
 active_offset = Vector3(0, 0, -0.0045)
 
 [node name="TouchArea" type="Area3D" parent="."]
-position = Vector3(0, 0, 0.005)
+position = Vector3(0, 0, 0.008)
 collision_layer = 1048576
 collision_mask = 0
 monitoring = false
@@ -30,3 +33,5 @@ script = ExtResource("3_touch")
 shape = SubResource("TouchShape")
 
 [connection signal="activated" from="TouchArea" to="." method="press"]
+
+[editable path="push_button2"]

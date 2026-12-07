@@ -2,9 +2,13 @@
 
 Each `SynthInstrument` owns an independent patch, eight-voice `SynthEngine`, in-memory `SynthPresetLibrary`, and `AudioStreamGenerator` output. The visible controls only edit its patch. Background instruments need no panel or keyboard.
 
-The engine produces stereo PCM at 48 kHz: band-limited sine/triangle/saw/square tables → a 12 dB/octave Butterworth low-pass filter per voice → velocity and amplitude ADSR → voice sum, instrument volume, and a soft output limiter. Low/Middle/High shift keyboard pitch down one octave, unchanged, or up one octave. Filter and envelope switches bypass their respective stages.
+The main instrument's `audio_output` points to `Speaker/content/AudioOutput`, an `AudioStreamPlayer3D` at the speaker cone. Sound follows the module with distance attenuation and stereo positioning relative to the XR camera's listener. Instruments without an assigned output create one at their own position. Audio generation still runs on the dedicated worker thread.
 
-Envelopes and oscillator phase advance per audio sample. Live changes affect sounding voices without restarting them. Gain, pitch, filter coefficients/bypass, envelope bypass, and waveform changes transition over a few milliseconds. Bypassed envelopes still use a short gate fade to prevent clicks. Voice stealing prefers released voices, then the oldest held voice, and fades its last sample into the replacement.
+The engine produces stereo PCM at 48 kHz: band-limited sine/triangle/saw/square tables → a two-stage low-pass filter per voice → velocity and amplitude ADSR → voice sum, instrument volume, and a soft output limiter. Both filter stages use bounded one-pole blends; their coefficient is compensated so the combined response is -3 dB at the cutoff slider's frequency. This avoids gain bursts during rapid envelope/cutoff changes. Low/Middle/High shift keyboard pitch down two octaves, unchanged, or up one octave. Filter and envelope switches bypass their respective stages.
+
+Volume ADSR and oscillator phase advance per audio sample. Live changes affect sounding voices without restarting them. Gain, pitch, filter coefficients/bypass, envelope bypass, and waveform changes transition over a few milliseconds. Bypassed envelopes still use a short gate fade to prevent clicks. When full, the pool immediately reassigns the oldest released voice, otherwise the oldest held voice. It resets both envelopes, preserves oscillator/filter continuity, and smooths amplitude over 1.5 ms. There are no pending replacements or extra tail voices; stale note IDs cannot release a replacement. Fixed mixing headroom and no proximity gain boost keep full chords from clipping. Saw and square tables have hidden amplitude factors of 0.75 and 0.65 respectively.
+
+`Envelope` is the volume ADSR. `FilterEnvelope` inherits the same scene with separate parameter bindings, so controls, animations, and indicators stay shared. Its switch enables a per-note ADSR sweep from 20 Hz to the low-pass cutoff slider's value on a logarithmic scale. Sustain controls the position within that sweep. Filter ADSR runs at a 32-sample control interval with smoothly interpolated coefficients; disabling the low-pass filter bypasses the whole filter stage. Both envelopes are part of patch snapshots and live editing.
 
 The common note interface uses MIDI pitches, velocity 0–1, source IDs, and unique note IDs:
 
@@ -14,7 +18,11 @@ instrument.note_off(id)
 instrument.all_notes_off(&"sequence")
 ```
 
-`engine.frame_position` is the count of generated sample frames for a future shared MIDI transport. MIDI file parsing/playback is not implemented yet; it should call the same note interface. Note IDs prevent an old release or one input source from stopping another note with the same pitch.
+`engine.frame_position` counts generated sample frames. MIDI events split audio blocks at their exact sample positions, independent of render frame rate. Note IDs prevent an old release or one input source from stopping another note with the same pitch.
+
+The **Test MIDI / Play / Stop** button below the speaker cone plays `resources/midi/test.mid`: an original four-bar chord progression plus an overlapping melody, with a tempo change (8.8 seconds). Press again to stop; natural completion resets the button and light. Release tails finish normally. Playback uses the current patch and responds to live edits; the keyboard can play alongside it within the same voice limit.
+
+Use `instrument.play_midi("res://resources/midi/test.mid")` and `instrument.engine.stop_midi()` in code. The loader supports Standard MIDI File formats 0/1 with PPQ timing, tempo maps, running status, note velocities, overlapping notes, and CC64 sustain. All channels use this instrument's patch; program changes, pitch bend, and other controllers are ignored. SMPTE timing and format 2 are rejected. Parsing happens off the audio worker; the Android export includes `.mid`/`.midi` files.
 
 Factory patches are editable `.tres` resources; the main scene uses `resources/presets/default.tres`. Assign another resource to an instrument's `initial_patch`. Player patches are copies held only in memory:
 

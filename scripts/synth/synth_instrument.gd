@@ -6,6 +6,7 @@ signal parameter_changed(parameter: StringName, value: Variant)
 @export var initial_patch: SynthPatch
 @export_range(1, 32) var polyphony: int = 8
 @export var audio_enabled: bool = true
+@export var audio_output: SynthAudioOutput
 
 var patch := SynthPatch.new()
 var engine := SynthEngine.new()
@@ -31,10 +32,11 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	if audio_enabled:
-		var output := SynthAudioOutput.new()
-		output.name = "AudioOutput"
-		output.engine = engine
-		add_child(output)
+		if not audio_output:
+			audio_output = SynthAudioOutput.new()
+			audio_output.name = "AudioOutput"
+			add_child(audio_output)
+		audio_output.start(engine)
 
 
 func note_on(note: int, velocity: float = 1.0, source: StringName = &"live") -> int:
@@ -47,6 +49,15 @@ func note_off(note_id: int) -> void:
 
 func all_notes_off(source: StringName = &"") -> void:
 	engine.all_notes_off(source)
+
+
+func play_midi(path: String) -> bool:
+	var clip := SynthMidiClip.new()
+	if not clip.load_file(path):
+		push_warning("Cannot read MIDI: %s (expected format 0/1 with PPQ timing)" % path)
+		return false
+	engine.play_midi(clip)
+	return true
 
 
 func capture_patch() -> SynthPatch:

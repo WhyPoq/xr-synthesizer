@@ -3,6 +3,7 @@ extends RefCounted
 
 const SIZE := 1024
 const BANDS := 8
+const LEVELS := [1.0, 1.0, 0.75, 0.65]
 static var _banks: Array = []
 
 
@@ -30,7 +31,7 @@ static func prepare() -> void:
 			for sample in table:
 				peak = maxf(peak, absf(sample))
 			for i in range(SIZE):
-				table[i] /= peak
+				table[i] *= LEVELS[waveform] / peak
 			table[SIZE] = table[0]
 			waves[waveform] = table
 		_banks.append(waves)

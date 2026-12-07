@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cks8rdbxcal3i" path="res://scenes/controls/toggle_switch.tscn" id="5_scxm7"]
 [ext_resource type="PackedScene" uid="uid://cn5y68y0jkyb5" path="res://assets/synth_assets/details/label_plate.glb" id="6_if3wp"]
 [ext_resource type="PackedScene" uid="uid://dq6h8cvhwwwho" path="res://scenes/controls/slider_small.tscn" id="7_g8jua"]
-[ext_resource type="Script" path="res://scripts/synth/parameter_binding.gd" id="binding"]
+[ext_resource type="Script" uid="uid://metrscg0xt7i" path="res://scripts/synth/parameter_binding.gd" id="binding"]
 
 [node name="Envelope" type="Node3D" unique_id=1533475858]
 
@@ -73,13 +73,17 @@ font_size = 50
 outline_size = 2
 
 [node name="IndicatorLight" parent="content" unique_id=1367231783 instance=ExtResource("4_qpi3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10329835, 0.11309923, 0.15350087)
 off_color = Color(1, 0, 0, 1)
 on_color = Color(0, 1, 0, 1)
 glow_when_off = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10329835, 0.11309923, 0.15350087)
 
 [node name="Switch" parent="content" unique_id=6562602 instance=ExtResource("5_scxm7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07835043, 0.113, 0.153)
+
+[node name="ParameterBinding" type="Node" parent="content/Switch" unique_id=1799446800]
+script = ExtResource("binding")
+parameter = &"envelope_enabled"
 
 [node name="label_plate2" parent="content" unique_id=866856424 instance=ExtResource("6_if3wp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.035491794, 0.11315599, 0.1442744)
@@ -95,31 +99,47 @@ outline_size = 10
 horizontal_alignment = 0
 
 [node name="SliderSmall" parent="content" unique_id=598674924 instance=ExtResource("7_g8jua")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07318249, -0.04255876, 0.14612591)
 minimum = 0.01
 maximum = 5.0
 logarithmic = true
 display_scale = 1.0
 value_format = "%.2f s"
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07318249, -0.04255876, 0.14612591)
+
+[node name="ParameterBinding" type="Node" parent="content/SliderSmall" unique_id=815526819]
+script = ExtResource("binding")
+parameter = &"attack_seconds"
 
 [node name="SliderSmall2" parent="content" unique_id=1542095582 instance=ExtResource("7_g8jua")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01911287, -0.04255876, 0.14612591)
 minimum = 0.01
 maximum = 5.0
 logarithmic = true
 display_scale = 1.0
 value_format = "%.2f s"
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01911287, -0.04255876, 0.14612591)
+
+[node name="ParameterBinding" type="Node" parent="content/SliderSmall2" unique_id=1746878694]
+script = ExtResource("binding")
+parameter = &"decay_seconds"
 
 [node name="SliderSmall3" parent="content" unique_id=1520294244 instance=ExtResource("7_g8jua")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02904436, -0.04255876, 0.14612591)
 
+[node name="ParameterBinding" type="Node" parent="content/SliderSmall3" unique_id=1650106476]
+script = ExtResource("binding")
+parameter = &"sustain_level"
+
 [node name="SliderSmall4" parent="content" unique_id=1109667872 instance=ExtResource("7_g8jua")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.077409275, -0.043, 0.146)
 minimum = 0.01
 maximum = 5.0
 logarithmic = true
 display_scale = 1.0
 value_format = "%.2f s"
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.077409275, -0.043, 0.146)
+
+[node name="ParameterBinding" type="Node" parent="content/SliderSmall4" unique_id=1796427379]
+script = ExtResource("binding")
+parameter = &"release_seconds"
 
 [node name="label_3d" type="Label3D" parent="content" unique_id=246648848]
 transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, -0.07196975, 0.033179633, 0.14780508)
@@ -152,25 +172,5 @@ modulate = Color(0.7461799, 0.74617994, 0.7461798, 1)
 text = "Release"
 font_size = 50
 outline_size = 2
-
-[node name="ParameterBinding" type="Node" parent="content/Switch"]
-script = ExtResource("binding")
-parameter = &"envelope_enabled"
-
-[node name="ParameterBinding" type="Node" parent="content/SliderSmall"]
-script = ExtResource("binding")
-parameter = &"attack_seconds"
-
-[node name="ParameterBinding" type="Node" parent="content/SliderSmall2"]
-script = ExtResource("binding")
-parameter = &"decay_seconds"
-
-[node name="ParameterBinding" type="Node" parent="content/SliderSmall3"]
-script = ExtResource("binding")
-parameter = &"sustain_level"
-
-[node name="ParameterBinding" type="Node" parent="content/SliderSmall4"]
-script = ExtResource("binding")
-parameter = &"release_seconds"
 
 [connection signal="toggled" from="content/Switch" to="content/IndicatorLight" method="set_active"]
