@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/synth_assets/textures/screen_cube_002_c3bc282f5f.png" id="1_p7jbd"]
+
+[resource]
+resource_name = "Shared_ScreenGreenModule"
+cull_mode = 2
+albedo_texture = ExtResource("1_p7jbd")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 1

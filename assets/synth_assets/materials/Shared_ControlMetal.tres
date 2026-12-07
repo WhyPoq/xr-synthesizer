@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/synth_assets/textures/metal011_1k_jpg_color_8e7823f542.jpg" id="1_xuoai"]
+[ext_resource type="Texture2D" path="res://assets/synth_assets/textures/metal011_1k_jpg_metalness_jpg_metal011_1k_jpg_roughness_jpg_0b6856f097.png" id="2_xhf1o"]
+[ext_resource type="Texture2D" path="res://assets/synth_assets/textures/metal011_1k_jpg_normalgl_e9f4e6eae2.jpg" id="3_o7mjy"]
+
+[resource]
+resource_name = "Shared_ControlMetal"
+cull_mode = 2
+albedo_texture = ExtResource("1_xuoai")
+metallic = 1.0
+metallic_texture = ExtResource("2_xhf1o")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_xhf1o")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_o7mjy")
+metadata/_gltf_primary_texture_coord = 0

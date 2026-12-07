@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Shared_White"
+cull_mode = 2
+albedo_color = Color(0.8434203, 0.8434203, 0.8434203, 1)
+roughness = 0.5
