@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://c76mvsgowjf8c"]
+
+[ext_resource type="PackedScene" uid="uid://dua01u32kfdpe" path="res://assets/synth_assets/controls/push_button.glb" id="1_ooq1e"]
+
+[node name="Button" type="Node3D" unique_id=1185921239]
+
+[node name="push_button2" parent="." unique_id=16830670 instance=ExtResource("1_ooq1e")]

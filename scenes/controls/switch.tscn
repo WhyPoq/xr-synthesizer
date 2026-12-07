@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://cks8rdbxcal3i"]
+
+[ext_resource type="PackedScene" uid="uid://dqvnia6ktbs4j" path="res://assets/synth_assets/controls/toggle_switch.glb" id="1_7qq08"]
+
+[node name="Switch" type="Node3D" unique_id=6562602]
+
+[node name="toggle_switch2" parent="." unique_id=1073893411 instance=ExtResource("1_7qq08")]
+
+[node name="Label3D" type="Label3D" parent="toggle_switch2" unique_id=1356496225]
+transform = Transform3D(0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.04, 0, 0.008028394, 0.0067560654)
+modulate = Color(0.7678248, 0.7678248, 0.7678248, 1)
+text = "l"
+outline_size = 0
+
+[node name="Label3D2" type="Label3D" parent="toggle_switch2" unique_id=300430189]
+transform = Transform3D(0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.04, 0, -0.006521602, 0.0067560654)
+modulate = Color(0.7678248, 0.7678248, 0.7678248, 1)
+text = "o"
+outline_size = 0

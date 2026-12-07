@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dk3vlu8x786mu"]
+
+[resource]
+resource_name = "Shared_WhiteKey"
+cull_mode = 2
+albedo_color = Color(0.77630424, 0.7527214, 0.7313034, 1)
+metallic_specular = 0.0
+roughness = 0.13

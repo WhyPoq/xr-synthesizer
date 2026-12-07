@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://uq5gvr4wehhe"]
+
+[ext_resource type="PackedScene" uid="uid://c30uu3lnwmqeq" path="res://assets/synth_assets/modules/default_module_base.glb" id="1_b3vlp"]
+[ext_resource type="PackedScene" uid="uid://b1g14wbr7yjjn" path="res://assets/synth_assets/details/panel_screw.glb" id="2_qhypm"]
+[ext_resource type="PackedScene" uid="uid://h6x0qbh6kns1" path="res://scenes/controls/slider_large.tscn" id="3_174g6"]
+[ext_resource type="PackedScene" uid="uid://cn5y68y0jkyb5" path="res://assets/synth_assets/details/label_plate.glb" id="6_8fmip"]
+
+[node name="Volume" type="Node3D" unique_id=1533475858]
+
+[node name="default_module_base" parent="." unique_id=1562405062 instance=ExtResource("1_b3vlp")]
+
+[node name="panel_screw" parent="default_module_base" unique_id=290939195 instance=ExtResource("2_qhypm")]
+transform = Transform3D(-0.6142853, 0.789084, 0, -0.789084, -0.6142853, 0, 0, 0, 1, -0.110763974, -0.13411695, 0.14873692)
+
+[node name="panel_screw2" parent="default_module_base" unique_id=222841377 instance=ExtResource("2_qhypm")]
+transform = Transform3D(0.10279248, 0.9947028, 0, -0.9947028, 0.10279248, 0, 0, 0, 1, 0.10915182, -0.13411695, 0.14873692)
+
+[node name="panel_screw3" parent="default_module_base" unique_id=359299025 instance=ExtResource("2_qhypm")]
+transform = Transform3D(-0.94832367, 0.31730464, 0, -0.31730464, -0.94832367, 0, 0, 0, 1, 0.10915182, 0.13125193, 0.14873692)
+
+[node name="content" type="Node3D" parent="." unique_id=257331622]
+
+[node name="SliderLarge" parent="content" unique_id=38807530 instance=ExtResource("3_174g6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06758961, -0.02117598, 0.1487423)
+
+[node name="label_3d" type="Label3D" parent="content/SliderLarge" unique_id=899230449]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0.02768156, 0.07564357, 0.0036118478)
+pixel_size = 0.0015
+modulate = Color(0.7823143, 0.78231376, 0.7823138, 1)
+text = "100 %"
+font_size = 50
+outline_size = 2
+horizontal_alignment = 0
+
+[node name="label_3d2" type="Label3D" parent="content/SliderLarge" unique_id=1382738516]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0.028, -0.071241826, 0.003999993)
+pixel_size = 0.0015
+modulate = Color(0.7823143, 0.78231376, 0.7823138, 1)
+text = "0 %"
+font_size = 50
+outline_size = 2
+horizontal_alignment = 0
+
+[node name="label_plate2" parent="content" unique_id=866856424 instance=ExtResource("6_8fmip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.035491794, 0.11315599, 0.1442744)
+
+[node name="label_3d" type="Label3D" parent="content/label_plate2" unique_id=1403704336]
+transform = Transform3D(0.24, 0, 0, 0, 0.24, 0, 0, 0, 0.24, -0.06543755, 0.000681296, 0.006515935)
+pixel_size = 0.0015
+modulate = Color(0.7823143, 0.78231376, 0.7823138, 1)
+outline_modulate = Color(0.10980392, 0.12156863, 0.12941177, 1)
+text = "Volume"
+font_size = 50
+outline_size = 10
+horizontal_alignment = 0
