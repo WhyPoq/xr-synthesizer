@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://dq6h8cvhwwwho"]
+
+[ext_resource type="PackedScene" uid="uid://bvbw18p5bveup" path="res://assets/synth_assets/controls/slider_small.glb" id="1_tjl5a"]
+
+[node name="SliderSmall" type="Node3D" unique_id=598674924]
+
+[node name="slider_small2" parent="." unique_id=695089648 instance=ExtResource("1_tjl5a")]
+
+[node name="label_3d5" type="Label3D" parent="slider_small2" unique_id=356530677]
+transform = Transform3D(0.185, 0, 0, 0, 0.185, 0, 0, 0, 0.185, -0.0002719611, -0.07095802, 0.0028881356)
+pixel_size = 0.0015
+modulate = Color(0.7461799, 0.74617994, 0.7461798, 1)
+text = "100"
+font_size = 50
+outline_size = 2

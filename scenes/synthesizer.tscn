@@ -1,8 +1,15 @@
 [gd_scene format=3 uid="uid://cxfr8htf84tg0"]
 
-[ext_resource type="PackedScene" path="res://scenes/synth/synth_panel.tscn" id="1_synth_panel"]
-[ext_resource type="Script" path="res://scripts/synth/physical_finger.gd" id="physical_finger"]
+[ext_resource type="Texture2D" uid="uid://dtr12vbdtkocu" path="res://assets/empty_play_room_1k.exr" id="1_fjjnq"]
 [ext_resource type="PackedScene" uid="uid://cf4fvq6d5wdue" path="res://examples/hands/label.tscn" id="2_mprnd"]
+[ext_resource type="PackedScene" uid="uid://b2iau0qgq0g6d" path="res://scenes/modules/screen.tscn" id="2_rnub3"]
+[ext_resource type="PackedScene" uid="uid://tv8phrqws1vo" path="res://scenes/modules/base_frequency.tscn" id="2_tjuca"]
+[ext_resource type="PackedScene" uid="uid://blkqg2low3quk" path="res://scenes/modules/wave_shape.tscn" id="3_0wfcw"]
+[ext_resource type="PackedScene" uid="uid://b03ocy6iayrx4" path="res://scenes/modules/speaker.tscn" id="3_7y7d2"]
+[ext_resource type="PackedScene" uid="uid://hrnj0jk7d5rq" path="res://scenes/modules/envelope.tscn" id="5_0wfcw"]
+[ext_resource type="PackedScene" uid="uid://d4juspbvwqjnk" path="res://scenes/modules/keyboard.tscn" id="5_fjjnq"]
+[ext_resource type="PackedScene" uid="uid://dhr8wwnxq1s22" path="res://scenes/modules/low_pass_filter.tscn" id="6_7y7d2"]
+[ext_resource type="PackedScene" uid="uid://uq5gvr4wehhe" path="res://scenes/modules/volume.tscn" id="6_65mes"]
 [ext_resource type="Script" uid="uid://ox8smfnahvcm" path="res://examples/hands/xr_camera_3d.gd" id="6_d0w0i"]
 [ext_resource type="Script" uid="uid://e0tg3ajyvad4" path="res://examples/hands/hand.gd" id="7_2uk4a"]
 [ext_resource type="Script" uid="uid://muj58x3jqroj" path="res://addons/hand_pose_detector/hand_pose_detector.gd" id="8_nrwsc"]
@@ -16,6 +23,22 @@
 [ext_resource type="PackedScene" uid="uid://bnf6crykenhd2" path="res://addons/hand_pose_detector/hands/RightHandHumanoid.gltf" id="16_ub26f"]
 [ext_resource type="PackedScene" uid="uid://df5hynbooj1uj" path="res://addons/hand_pose_detector/hand_pose_detector.tscn" id="17_mn7hi"]
 [ext_resource type="PackedScene" uid="uid://b4ysuy43poobf" path="res://addons/godot-xr-tools/functions/function_pickup.tscn" id="18_ewgos"]
+[ext_resource type="Script" uid="uid://bfnpiyc2okknt" path="res://scripts/synth/physical_finger.gd" id="physical_finger"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_7y7d2"]
+panorama = ExtResource("1_fjjnq")
+
+[sub_resource type="Sky" id="Sky_fjjnq"]
+sky_material = SubResource("PanoramaSkyMaterial_7y7d2")
+
+[sub_resource type="Environment" id="Environment_tjuca"]
+background_mode = 1
+background_color = Color(0, 0, 0, 0)
+background_energy_multiplier = 1.2
+sky = SubResource("Sky_fjjnq")
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+reflected_light_source = 2
 
 [sub_resource type="Resource" id="Resource_c8e3v"]
 script = ExtResource("11_x5c72")
@@ -173,25 +196,44 @@ func _process(delta: float) -> void:
 	
 "
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m2llr"]
-albedo_color = Color(0, 1, 0, 1)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_00q4b"]
-size = Vector2(100, 100)
-
-[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_307sh"]
-
-[sub_resource type="Environment" id="Environment_c4jos"]
-background_mode = 1
-ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-
 [node name="root" type="Node3D" unique_id=1496378130]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1003349923]
+environment = SubResource("Environment_tjuca")
 
 [node name="content" type="Node3D" parent="." unique_id=351446812]
 
-[node name="SynthPanel" parent="content" unique_id=345685378 instance=ExtResource("1_synth_panel")]
-transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="content" unique_id=954595673]
+transform = Transform3D(-0.1122743, 0.9692561, -0.21894562, -0.78322786, 0.0492765, 0.619779, 0.61151344, 0.24106956, 0.75361586, 0, 0.3455513, 0.41829133)
+light_color = Color(0.9999998, 0.96297055, 0.9031765, 1)
+light_energy = 2.0
+
+[node name="Synth" type="Node3D" parent="content" unique_id=70794089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12845683, 0)
+
+[node name="BaseFrequency" parent="content/Synth" unique_id=1533475858 instance=ExtResource("2_tjuca")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.179, 0.25395298, 0)
+
+[node name="WaveShape" parent="content/Synth" unique_id=1479064013 instance=ExtResource("3_0wfcw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1786915, 0, 0)
+
+[node name="LowPassFilter" parent="content/Synth" unique_id=248082108 instance=ExtResource("6_7y7d2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09616202, 0, 0)
+
+[node name="Envelope" parent="content/Synth" unique_id=1136524726 instance=ExtResource("5_0wfcw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.096, 0.316, 0)
+
+[node name="Volume" parent="content/Synth" unique_id=322184295 instance=ExtResource("6_65mes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37224537, 0, -0.00017023087)
+
+[node name="Screen" parent="content/Synth" unique_id=1465344561 instance=ExtResource("2_rnub3")]
+transform = Transform3D(0.9961947, 0, -0.08715574, 0, 1, 0, 0.08715574, 0, 0.9961947, 0.3726437, 0.2771294, 0.0015273988)
+
+[node name="Speaker" parent="content/Synth" unique_id=1524412269 instance=ExtResource("3_7y7d2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6439603, 0.03717336, 0.0015273988)
+
+[node name="Keyboard" parent="content/Synth/Speaker" unique_id=97534593 instance=ExtResource("5_fjjnq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47978556, -0.30652714, 0.31193173)
 
 [node name="XROrigin3D" type="XROrigin3D" parent="." unique_id=811185315]
 
@@ -265,31 +307,20 @@ metadata/_custom_type_script = "uid://8qemx50ogm7m"
 
 [node name="RightHandHumanoid2" parent="XROrigin3D/right" unique_id=1270115842 instance=ExtResource("16_ub26f")]
 
-[node name="Skeleton3D" parent="XROrigin3D/right/RightHandHumanoid2/RightHandHumanoid" parent_id_path=PackedInt32Array(1270115842, 1208514345) index="0" unique_id=975659260]
-bones/0/position = Vector3(-0.009999533, 0.020026566, 3.5932288e-05)
-bones/0/rotation = Quaternion(0.15032642, 0.82222533, -0.41320056, -0.36140388)
-bones/0/scale = Vector3(0.99999976, 0.9999999, 0.9999999)
-bones/9/position = Vector3(-0.0144017115, -0.18588886, 0.055714846)
-bones/9/rotation = Quaternion(0.029629126, 0.7843349, -0.44617033, 0.42996845)
-bones/9/scale = Vector3(1, 1.0000001, 1.0000002)
-bones/13/position = Vector3(-0.014042869, -0.15854816, 0.04854116)
-bones/13/rotation = Quaternion(0.12692279, 0.7842564, -0.48233, 0.36903968)
-bones/13/scale = Vector3(1, 1.0000002, 1.0000001)
-
-[node name="XRHandModifier3D" type="XRHandModifier3D" parent="XROrigin3D/right/RightHandHumanoid2/RightHandHumanoid/Skeleton3D" index="0" unique_id=514983887]
+[node name="XRHandModifier3D" type="XRHandModifier3D" parent="XROrigin3D/right/RightHandHumanoid2/RightHandHumanoid/Skeleton3D" parent_id_path=PackedInt32Array(1270115842, 975659260) index="0" unique_id=514983887]
 hand_tracker = &"/user/hand_tracker/right"
 
-[node name="RightHandHumanoidMesh" parent="XROrigin3D/right/RightHandHumanoid2/RightHandHumanoid/Skeleton3D" index="1" unique_id=987794521]
+[node name="RightHandHumanoidMesh" parent="XROrigin3D/right/RightHandHumanoid2/RightHandHumanoid/Skeleton3D" parent_id_path=PackedInt32Array(1270115842, 975659260) index="1" unique_id=987794521]
 surface_material_override/0 = SubResource("StandardMaterial3D_b7nf6")
 
-[node name="tip5" type="BoneAttachment3D" parent="XROrigin3D/right/RightHandHumanoid2/RightHandHumanoid/Skeleton3D" index="2" unique_id=732703088]
-transform = Transform3D(0.9999999, 4.4703484e-07, 1.4901161e-07, -1.1920929e-07, 0.9999999, 2.682209e-07, -1.3411045e-07, -1.4901161e-08, 1.0000002, 0, 0, 1.4901161e-08)
+[node name="tip5" type="BoneAttachment3D" parent="XROrigin3D/right/RightHandHumanoid2/RightHandHumanoid/Skeleton3D" parent_id_path=PackedInt32Array(1270115842, 975659260) index="2" unique_id=732703088]
+transform = Transform3D(0.01903836, -0.39268863, -0.9194744, 0.99322706, 0.11285307, -0.027631793, 0.11461615, -0.91272074, 0.39217746, 0.011100034, 0.04294298, -0.17161338)
 bone_name = "RightIndexTip"
 bone_idx = 9
 
 [node name="right_hand" type="Area3D" parent="XROrigin3D/right/RightHandHumanoid2/RightHandHumanoid/Skeleton3D/tip5" unique_id=1248967195 groups=["finger_tip"]]
-script = ExtResource("physical_finger")
 transform = Transform3D(1, 0, 0, 0, 1.0000002, 0, 0, 0, 1.0000004, 0, 0, 0)
+script = ExtResource("physical_finger")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="XROrigin3D/right/RightHandHumanoid2/RightHandHumanoid/Skeleton3D/tip5/right_hand" unique_id=734859244]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -0.018, 0)
@@ -329,23 +360,6 @@ scenes/global_mesh = SubResource("PackedScene_64m4s")
 
 [node name="start_passthrough" type="Node" parent="." unique_id=394152677]
 script = SubResource("GDScript_6uc5y")
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=954595673]
-transform = Transform3D(-0.486978, -0.857167, -0.16768, -0.325568, -1.4231e-08, 0.945518, -0.810468, 0.515038, -0.279066, 0, 0, 0)
-
-[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=195329942]
-
-[node name="ground" type="MeshInstance3D" parent="StaticBody3D" unique_id=1497994064]
-visible = false
-material_override = SubResource("StandardMaterial3D_m2llr")
-mesh = SubResource("PlaneMesh_00q4b")
-skeleton = NodePath("../..")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=2146540621]
-shape = SubResource("WorldBoundaryShape3D_307sh")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=625995929]
-environment = SubResource("Environment_c4jos")
 
 [connection signal="pose_ended" from="XROrigin3D/left/HandPoseDetector" to="XROrigin3D/left" method="_on_hand_pose_detector_pose_ended"]
 [connection signal="pose_started" from="XROrigin3D/left/HandPoseDetector" to="XROrigin3D/left" method="_on_hand_pose_detector_pose_started"]

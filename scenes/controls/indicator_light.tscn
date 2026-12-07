@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://crlvb1msscoqo"]
+
+[ext_resource type="PackedScene" uid="uid://crfl5atv4vyu6" path="res://assets/synth_assets/controls/indicator_light.glb" id="1_d5vd4"]
+
+[node name="IndicatorLight" type="Node3D" unique_id=1367231783]
+
+[node name="indicator_light" parent="." unique_id=1086118332 instance=ExtResource("1_d5vd4")]
