@@ -1,6 +1,8 @@
 class_name SynthVoice
 extends RefCounted
 
+const CONTROL_FRAMES := 32
+
 var active: bool = false
 var held: bool = false
 var note_id: int = -1
@@ -24,6 +26,8 @@ var _old_table := PackedFloat32Array()
 var _wave_mix: float = 1.0
 var _buffer := PackedFloat32Array()
 var _amplitude: float = 0.0
+var _volume_level: float = 0.0
+var _volume_step: float = 0.0
 
 
 func start(id: int, pitch: int, strength: float, source_id: StringName, patch: SynthPatch) -> void:
@@ -47,13 +51,17 @@ func start(id: int, pitch: int, strength: float, source_id: StringName, patch: S
 	envelope.reset()
 	filter_envelope.reset()
 	_control_left = 0
+	_volume_level = 0.0
+	_volume_step = 0.0
 
 
 func release() -> void:
 	if held:
 		held = false
+		envelope.level = _volume_level
 		envelope.release()
 		filter_envelope.release()
+		_control_left = 0
 
 
 func render(frames: int, patch: SynthPatch, rate: float, filter_target: Vector2) -> PackedFloat32Array:
@@ -83,39 +91,72 @@ func render(frames: int, patch: SynthPatch, rate: float, filter_target: Vector2)
 	var filter_modulated := patch.filter_envelope_enabled
 	if filter_modulated:
 		target = coefficients(20.0 * pow(patch.filter_cutoff_hz / 20.0, filter_envelope.level), rate, patch.filter_enabled)
+	# Keep hot state in typed locals; envelopes update every 32 samples with linear ramps.
+	var phase := _phase
+	var current_frequency := _frequency
+	var alpha := _filter.x
+	var filter_mix := _filter.y
+	var target_alpha := target.x
+	var target_mix := target.y
+	var z1 := _z1
+	var z2 := _z2
+	var gate := _gate
+	var envelope_mix := _envelope_mix
+	var amplitude := _amplitude
+	var volume_level := _volume_level
+	var volume_step := _volume_step
+	var control_left := _control_left
+	var wave_mix := _wave_mix
+	var table := _table
+	var old_table := _old_table
+	var strength := velocity
 	for i in range(frames):
-		_frequency += (frequency - _frequency) * smooth
-		var position := _phase * SynthWavetables.SIZE
+		current_frequency += (frequency - current_frequency) * smooth
+		var position := phase * SynthWavetables.SIZE
 		var index := int(position)
 		var fraction := position - index
-		var sample := lerpf(_table[index], _table[index + 1], fraction)
-		if _wave_mix < 1.0:
-			var old := lerpf(_old_table[index], _old_table[index + 1], fraction)
-			sample = lerpf(old, sample, _wave_mix)
-			_wave_mix = minf(1.0, _wave_mix + fade_step)
-		_phase += _frequency / rate
-		if _phase >= 1.0:
-			_phase -= 1.0
-		if _control_left == 0:
-			var level := filter_envelope.advance(32)
+		var sample := lerpf(table[index], table[index + 1], fraction)
+		if wave_mix < 1.0:
+			var old := lerpf(old_table[index], old_table[index + 1], fraction)
+			sample = lerpf(old, sample, wave_mix)
+			wave_mix = minf(1.0, wave_mix + fade_step)
+		phase += current_frequency / rate
+		if phase >= 1.0:
+			phase -= 1.0
+		if control_left == 0:
+			volume_step = (envelope.advance(CONTROL_FRAMES) - volume_level) / CONTROL_FRAMES
+			var level := filter_envelope.advance(CONTROL_FRAMES)
 			if filter_modulated:
 				var cutoff := 20.0 * pow(patch.filter_cutoff_hz / 20.0, level)
-				target = coefficients(cutoff, rate, patch.filter_enabled)
-			_control_left = 32
-		_control_left -= 1
-		_filter += (target - _filter) * smooth
+				target_alpha = coefficients(cutoff, rate, patch.filter_enabled).x
+			control_left = CONTROL_FRAMES
+		control_left -= 1
+		volume_level = maxf(0.0, volume_level + volume_step)
+		alpha += (target_alpha - alpha) * smooth
+		filter_mix += (target_mix - filter_mix) * smooth
 		# Each stage is a bounded blend, even while the cutoff/envelope changes.
-		_z1 += _filter.x * (sample - _z1)
-		_z2 += _filter.x * (_z1 - _z2)
-		sample = lerpf(sample, _z2, _filter.y)
-		var level := envelope.advance()
-		_gate += (gate_target - _gate) * smooth
-		_envelope_mix += (envelope_target - _envelope_mix) * smooth
-		_amplitude += (lerpf(_gate, level, _envelope_mix) * velocity - _amplitude) * amplitude_smooth
-		_buffer[i] = sample * _amplitude
-		if not held and _gate < 0.00001 and _amplitude < 0.00001 and (level <= 0.0 or _envelope_mix < 0.00001):
+		z1 += alpha * (sample - z1)
+		z2 += alpha * (z1 - z2)
+		sample = lerpf(sample, z2, filter_mix)
+		gate += (gate_target - gate) * smooth
+		envelope_mix += (envelope_target - envelope_mix) * smooth
+		amplitude += (lerpf(gate, volume_level, envelope_mix) * strength - amplitude) * amplitude_smooth
+		_buffer[i] = sample * amplitude
+		if not held and gate < 0.00001 and amplitude < 0.00001 and (volume_level < 0.00001 or envelope_mix < 0.00001):
 			active = false
 			break
+	_phase = phase
+	_frequency = current_frequency
+	_filter = Vector2(alpha, filter_mix)
+	_z1 = z1
+	_z2 = z2
+	_gate = gate
+	_envelope_mix = envelope_mix
+	_amplitude = amplitude
+	_volume_level = volume_level
+	_volume_step = volume_step
+	_control_left = control_left
+	_wave_mix = wave_mix
 	return _buffer
 
 

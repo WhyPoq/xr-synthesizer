@@ -11,6 +11,8 @@ var _decay: float
 var _release: float
 var _sustain: float
 var _smooth: float
+var _rate: float = 0.0
+var _follow32: float
 
 
 func reset() -> void:
@@ -29,7 +31,10 @@ func configure(attack: float, decay: float, sustain: float, release_time: float,
 	_decay = (1.0 - sustain) / (decay * rate)
 	_release = _release_level / (release_time * rate)
 	_sustain = sustain
-	_smooth = 1.0 - exp(-1.0 / (0.004 * rate))
+	if rate != _rate:
+		_rate = rate
+		_smooth = 1.0 - exp(-1.0 / (0.004 * rate))
+		_follow32 = 1.0 - exp(-32.0 / (0.004 * rate))
 
 
 func advance(frames: int = 1) -> float:
@@ -44,7 +49,7 @@ func advance(frames: int = 1) -> float:
 			else:
 				level = maxf(_sustain, level - _decay * frames)
 		Stage.SUSTAIN:
-			var follow := 1.0 - pow(1.0 - _smooth, frames) if frames > 1 else _smooth
+			var follow := _follow32 if frames == 32 else (1.0 - pow(1.0 - _smooth, frames) if frames > 1 else _smooth)
 			level += (_sustain - level) * follow
 		Stage.RELEASE:
 			level = maxf(0.0, level - _release * frames)

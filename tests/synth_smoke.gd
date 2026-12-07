@@ -258,6 +258,8 @@ func _check_midi() -> bool:
 	print("MIDI fixture: ", clip.events.size(), " events; ", clip.duration, " seconds")
 	assert(clip.events.size() == 88 and absf(clip.duration - 8.8) < 0.00001)
 	var data := FileAccess.get_file_as_bytes("res://resources/midi/test.mid")
+	var bundled: SynthMidiData = load("res://resources/midi/test.tres")
+	assert(bundled.bytes == data and SynthMidiClip.new().parse(bundled.bytes))
 	for end in range(data.size()):
 		assert(not SynthMidiClip.new().parse(data.slice(0, end)))
 	var engine := _plain_engine()
@@ -388,8 +390,7 @@ func _check_output() -> bool:
 	assert(output.global_position.is_equal_approx(speaker.get_node("content/SpeakerCone").global_position))
 	assert(output.playing and output.stream is AudioStreamGenerator)
 	instrument.note_on(69)
-	for frame in range(12):
-		await process_frame
+	await create_timer(0.2).timeout # Allow the real audio driver to start.
 	var peak := 0.0
 	for sample in instrument.engine.get_waveform():
 		peak = maxf(peak, absf(sample))

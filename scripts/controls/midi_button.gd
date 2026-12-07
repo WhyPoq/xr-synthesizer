@@ -1,6 +1,7 @@
 extends Node
 
-@export_file("*.mid", "*.midi") var midi_file: String = "res://resources/midi/test.mid"
+@export var midi_data: SynthMidiData
+@export_file("*.mid", "*.midi") var midi_file: String = ""
 
 var _instrument: SynthInstrument
 var _clip := SynthMidiClip.new()
@@ -26,9 +27,9 @@ func _toggle() -> void:
 		_instrument.engine.stop_midi()
 	else:
 		if not _loaded:
-			_loaded = _clip.load_file(midi_file)
+			_loaded = _clip.load_file(midi_file) if not midi_file.is_empty() else midi_data != null and _clip.parse(midi_data.bytes)
 		if not _loaded:
-			push_warning("Cannot load test MIDI: %s" % midi_file)
+			push_warning("Cannot load MIDI: assign MIDI data or a valid exported MIDI file")
 			return
 		_instrument.engine.play_midi(_clip)
 	_update()
