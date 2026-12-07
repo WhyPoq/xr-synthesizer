@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/controls/synth_button_group.gd" id="1_group"]
+
+[node name="ButtonGroup" type="Node3D"]
+script = ExtResource("1_group")

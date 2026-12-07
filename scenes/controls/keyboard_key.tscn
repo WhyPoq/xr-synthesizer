@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/controls/keyboard_key.gd" id="1_key"]
+[ext_resource type="Script" path="res://scripts/controls/control_touch_area.gd" id="2_touch"]
+[ext_resource type="Script" path="res://scripts/controls/control_motion.gd" id="3_motion"]
+
+[node name="KeyboardKey" type="Node3D"]
+script = ExtResource("1_key")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Motion" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("3_motion")
+target = NodePath("../Pivot")
+property = NodePath("rotation_degrees")
+active_offset = Vector3(2.5, 0, 0)
+
+[node name="TouchArea" type="Area3D" parent="."]
+collision_layer = 1048576
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_touch")
+exclusive = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea"]
+
+[connection signal="activated" from="TouchArea" to="." method="_press"]
+[connection signal="released" from="TouchArea" to="." method="_release"]

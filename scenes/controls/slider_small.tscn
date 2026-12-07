@@ -1,10 +1,28 @@
 [gd_scene format=3 uid="uid://dq6h8cvhwwwho"]
 
 [ext_resource type="PackedScene" uid="uid://bvbw18p5bveup" path="res://assets/synth_assets/controls/slider_small.glb" id="1_tjl5a"]
+[ext_resource type="Script" path="res://scripts/controls/synth_slider.gd" id="2_slider"]
+[ext_resource type="Script" path="res://scripts/controls/control_grab_area.gd" id="3_grab"]
+
+[sub_resource type="BoxShape3D" id="HandleShape"]
+size = Vector3(0.022, 0.026, 0.018)
 
 [node name="SliderSmall" type="Node3D" unique_id=598674924]
+script = ExtResource("2_slider")
+bottom = -0.0511665
+top = 0.0540055
+label_path = NodePath("slider_small2/label_3d5")
 
 [node name="slider_small2" parent="." unique_id=695089648 instance=ExtResource("1_tjl5a")]
+
+[node name="GrabArea" type="Area3D" parent="."]
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_grab")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GrabArea"]
+shape = SubResource("HandleShape")
 
 [node name="label_3d5" type="Label3D" parent="slider_small2" unique_id=356530677]
 transform = Transform3D(0.185, 0, 0, 0, 0.185, 0, 0, 0, 0.185, -0.0002719611, -0.07095802, 0.0028881356)
@@ -13,3 +31,6 @@ modulate = Color(0.7461799, 0.74617994, 0.7461798, 1)
 text = "100"
 font_size = 50
 outline_size = 2
+
+[connection signal="grabbed" from="GrabArea" to="." method="_on_grabbed"]
+[connection signal="moved" from="GrabArea" to="." method="_on_dragged"]

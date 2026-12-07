@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://c76mvsgowjf8c"]
+
+[ext_resource type="PackedScene" uid="uid://dua01u32kfdpe" path="res://assets/synth_assets/controls/push_button.glb" id="1_ooq1e"]
+[ext_resource type="Script" path="res://scripts/controls/synth_button.gd" id="2_button"]
+[ext_resource type="Script" path="res://scripts/controls/control_touch_area.gd" id="3_touch"]
+[ext_resource type="Script" path="res://scripts/controls/control_motion.gd" id="4_motion"]
+
+[sub_resource type="BoxShape3D" id="TouchShape"]
+size = Vector3(0.02, 0.02, 0.014)
+
+[node name="Button" type="Node3D" unique_id=1185921239]
+script = ExtResource("2_button")
+
+[node name="push_button2" parent="." unique_id=16830670 instance=ExtResource("1_ooq1e")]
+
+[node name="Motion" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("4_motion")
+target = NodePath("../push_button2/push_button/Button")
+inactive_offset = Vector3(0, 0, 0.002)
+active_offset = Vector3(0, 0, -0.0045)
+
+[node name="TouchArea" type="Area3D" parent="."]
+position = Vector3(0, 0, 0.005)
+collision_layer = 1048576
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_touch")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea"]
+shape = SubResource("TouchShape")
+
+[connection signal="activated" from="TouchArea" to="." method="press"]

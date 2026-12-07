@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://b2iau0qgq0g6d"]
+
+[ext_resource type="PackedScene" uid="uid://claixrjbrfs0b" path="res://assets/synth_assets/modules/screen_module_base.glb" id="1_cqvrh"]
+[ext_resource type="PackedScene" uid="uid://b1g14wbr7yjjn" path="res://assets/synth_assets/details/panel_screw.glb" id="2_5hipd"]
+[ext_resource type="Script" path="res://scripts/visuals/oscilloscope.gd" id="3_scope"]
+
+[node name="Oscilloscope" type="Node3D" unique_id=1465344561]
+
+[node name="base" parent="." unique_id=162002654 instance=ExtResource("1_cqvrh")]
+
+[node name="panel_screw" parent="base" unique_id=290939195 instance=ExtResource("2_5hipd")]
+transform = Transform3D(0.615, 0, 0, 0, 0.615, 0, 0, 0, 0.615, 0.09888541, 0.09976094, 0.117504686)
+
+[node name="panel_screw2" parent="base" unique_id=178219526 instance=ExtResource("2_5hipd")]
+transform = Transform3D(0.615, 0, 0, 0, 0.615, 0, 0, 0, 0.615, -0.09966659, 0.09976094, 0.117504686)
+
+[node name="panel_screw3" parent="base" unique_id=1831977680 instance=ExtResource("2_5hipd")]
+transform = Transform3D(0.615, 0, 0, 0, 0.615, 0, 0, 0, 0.615, -0.09966659, -0.100175455, 0.117504686)
+
+[node name="panel_screw4" parent="base" unique_id=926197068 instance=ExtResource("2_5hipd")]
+transform = Transform3D(0.615, 0, 0, 0, 0.615, 0, 0, 0, 0.615, 0.09956112, -0.100175455, 0.117504686)
+
+[node name="content" type="Node3D" parent="."]
+
+[node name="Scope" type="Node3D" parent="content"]
+position = Vector3(0, 0, 0.1126)
+script = ExtResource("3_scope")

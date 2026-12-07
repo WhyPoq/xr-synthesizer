@@ -6,31 +6,33 @@
 
 [node name="Speaker" type="Node3D" unique_id=1524412269]
 
-[node name="speaker_cone2" parent="." unique_id=195120540 instance=ExtResource("1_bbp5n")]
+[node name="content" type="Node3D" parent="."]
+
+[node name="SpeakerCone" parent="content" unique_id=195120540 instance=ExtResource("1_bbp5n")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0011737049, 0.033775307, 0.15673405)
 
-[node name="speaker_module_base2" parent="." unique_id=778554671 instance=ExtResource("2_sbwtv")]
+[node name="base" parent="." unique_id=778554671 instance=ExtResource("2_sbwtv")]
 
-[node name="panel_screw" parent="." unique_id=290939195 instance=ExtResource("3_sbwtv")]
+[node name="panel_screw" parent="base" unique_id=290939195 instance=ExtResource("3_sbwtv")]
 transform = Transform3D(0.615, 0, 0, 0, 0.615, 0, 0, 0, 0.615, 0.05715252, 0.10471302, 0.17001902)
 
-[node name="panel_screw2" parent="." unique_id=125414925 instance=ExtResource("3_sbwtv")]
+[node name="panel_screw2" parent="base" unique_id=125414925 instance=ExtResource("3_sbwtv")]
 transform = Transform3D(0.23435828, 0.5685958, 0, -0.5685958, 0.23435828, 0, 0, 0, 0.615, -0.05759281, 0.10553211, 0.17001902)
 
-[node name="panel_screw3" parent="." unique_id=406412833 instance=ExtResource("3_sbwtv")]
+[node name="panel_screw3" parent="base" unique_id=406412833 instance=ExtResource("3_sbwtv")]
 transform = Transform3D(-0.61216867, 0.05894519, 0, -0.05894519, -0.61216867, 0, 0, 0, 0.615, -0.058584172, -0.03598742, 0.17001902)
 
-[node name="panel_screw5" parent="." unique_id=821587901 instance=ExtResource("3_sbwtv")]
+[node name="panel_screw5" parent="base" unique_id=821587901 instance=ExtResource("3_sbwtv")]
 transform = Transform3D(0.49373275, 0.3666783, 0, -0.3666783, 0.49373275, 0, 0, 0, 0.615, -0.10850801, -0.17042023, 0.1483154)
 
-[node name="panel_screw6" parent="." unique_id=2063403741 instance=ExtResource("3_sbwtv")]
+[node name="panel_screw6" parent="base" unique_id=2063403741 instance=ExtResource("3_sbwtv")]
 transform = Transform3D(-0.11207482, 0.60470176, 0, -0.60470176, -0.11207482, 0, 0, 0, 0.615, 0.10683552, -0.17042023, 0.1483154)
 
-[node name="panel_screw7" parent="." unique_id=461084933 instance=ExtResource("3_sbwtv")]
+[node name="panel_screw7" parent="base" unique_id=461084933 instance=ExtResource("3_sbwtv")]
 transform = Transform3D(-0.4826374, -0.38116413, 0, 0.38116413, -0.4826374, 0, 0, 0, 0.615, 0.10683552, 0.16872802, 0.1483154)
 
-[node name="panel_screw8" parent="." unique_id=1287844377 instance=ExtResource("3_sbwtv")]
+[node name="panel_screw8" parent="base" unique_id=1287844377 instance=ExtResource("3_sbwtv")]
 transform = Transform3D(-0.085591435, -0.6090148, 0, 0.6090148, -0.085591435, 0, 0, 0, 0.615, -0.105067395, 0.16872802, 0.1483154)
 
-[node name="panel_screw4" parent="." unique_id=1787351247 instance=ExtResource("3_sbwtv")]
+[node name="panel_screw4" parent="base" unique_id=1787351247 instance=ExtResource("3_sbwtv")]
 transform = Transform3D(0.35887784, -0.49943137, 0, 0.49943137, 0.35887784, 0, 0, 0, 0.615, 0.056888234, -0.03598742, 0.17001902)

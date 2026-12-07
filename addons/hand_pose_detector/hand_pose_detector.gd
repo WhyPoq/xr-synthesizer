@@ -53,6 +53,8 @@ func _validate_property(property: Dictionary) -> void:
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	# The runtime may register the tracker before this scene is ready.
+	hand_tracker = XRServer.get_tracker(hand_tracker_name) as XRHandTracker
 	# Listen for tracker changes
 	XRServer.tracker_added.connect(_on_tracker_changed)
 	XRServer.tracker_updated.connect(_on_tracker_changed)
@@ -66,15 +68,17 @@ func _process(delta: float) -> void:
 		return
 
 	# Skip if no tracker or hand pose set
-	if not hand_tracker or not hand_pose_set:
+	if not hand_tracker or not hand_tracker.has_tracking_data or not hand_pose_set:
+		_clear_pose()
 		return
 
-	# If the palm is not tracked then skip pose detection. Any current pose will
-	# remain active until we see the hand again.
+	# End gestures on tracking loss so controls cannot stay grabbed.
 	var flags := hand_tracker.get_hand_joint_flags(XRHandTracker.HAND_JOINT_PALM)
 	if (flags & XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED) == 0:
+		_clear_pose()
 		return;
 	if (flags & XRHandTracker.HAND_JOINT_FLAG_ORIENTATION_TRACKED) == 0:
+		_clear_pose()
 		return;
 
 	# Save the active pose before updates (to report changes)
@@ -124,6 +128,16 @@ func _process(delta: float) -> void:
 		active_pos = _current_pose
 		if active_pos:
 			pose_started.emit(active_pos.pose_name)
+
+
+func _clear_pose() -> void:
+	var previous := _current_pose
+	_current_pose = null
+	_new_pose = null
+	_current_hold = 0.0
+	_new_hold = 0.0
+	if previous:
+		pose_ended.emit(previous.pose_name)
 
 
 # Get configuration warnings

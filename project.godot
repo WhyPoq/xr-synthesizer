@@ -41,6 +41,12 @@ finger_tip=""
 
 theme/custom_font="uid://cit1v1hi7n43q"
 
+[layer_names]
+
+3d_physics/layer_20="Control grab areas"
+3d_physics/layer_21="Control touch areas"
+3d_physics/layer_22="Fingertip touch detectors"
+
 [physics]
 
 3d/default_gravity=0.0

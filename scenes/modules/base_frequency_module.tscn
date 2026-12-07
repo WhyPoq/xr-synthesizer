@@ -3,34 +3,40 @@
 [ext_resource type="PackedScene" uid="uid://egq4o0aximug" path="res://assets/synth_assets/modules/small_module_base.glb" id="1_ktcod"]
 [ext_resource type="PackedScene" uid="uid://b1g14wbr7yjjn" path="res://assets/synth_assets/details/panel_screw.glb" id="2_1jpyh"]
 [ext_resource type="PackedScene" uid="uid://cn5y68y0jkyb5" path="res://assets/synth_assets/details/label_plate.glb" id="3_6jdji"]
-[ext_resource type="PackedScene" uid="uid://c76mvsgowjf8c" path="res://scenes/controls/button.tscn" id="5_hujib"]
+[ext_resource type="PackedScene" uid="uid://c76mvsgowjf8c" path="res://scenes/controls/push_button.tscn" id="5_hujib"]
 [ext_resource type="PackedScene" uid="uid://crlvb1msscoqo" path="res://scenes/controls/indicator_light.tscn" id="6_dbq1w"]
+[ext_resource type="PackedScene" path="res://scenes/controls/button_group.tscn" id="7_group"]
+[ext_resource type="Script" uid="uid://metrscg0xt7i" path="res://scripts/synth/parameter_binding.gd" id="binding"]
 
 [node name="BaseFrequency" type="Node3D" unique_id=1533475858]
 
-[node name="small_module_base" parent="." unique_id=645628637 instance=ExtResource("1_ktcod")]
+[node name="base" parent="." unique_id=645628637 instance=ExtResource("1_ktcod")]
 
-[node name="panel_screw" parent="small_module_base" unique_id=290939195 instance=ExtResource("2_1jpyh")]
+[node name="panel_screw" parent="base" unique_id=290939195 instance=ExtResource("2_1jpyh")]
 transform = Transform3D(-0.015707368, -0.9998766, 0, 0.9998766, -0.015707368, 0, 0, 0, 1, -0.110763974, -0.06559864, 0.14873692)
 
-[node name="panel_screw2" parent="small_module_base" unique_id=222841377 instance=ExtResource("2_1jpyh")]
+[node name="panel_screw2" parent="base" unique_id=222841377 instance=ExtResource("2_1jpyh")]
 transform = Transform3D(0.9163627, -0.400349, 0, 0.400349, 0.9163627, 0, 0, 0, 1, 0.10915182, -0.06559864, 0.14873692)
 
-[node name="panel_screw3" parent="small_module_base" unique_id=1736132101 instance=ExtResource("2_1jpyh")]
+[node name="panel_screw3" parent="base" unique_id=1736132101 instance=ExtResource("2_1jpyh")]
 transform = Transform3D(0.99756396, 0.06975646, 0, -0.06975646, 0.99756396, 0, 0, 0, 1, 0.10915182, 0.06582601, 0.14873692)
 
 [node name="content" type="Node3D" parent="." unique_id=257331622]
 
-[node name="group1" type="Node3D" parent="content" unique_id=308730553]
+[node name="ButtonGroup" parent="content" instance=ExtResource("7_group")]
+button_paths = Array[NodePath]([NodePath("Low/Button"), NodePath("Middle/Button"), NodePath("High/Button")])
+value = 1
+
+[node name="Low" type="Node3D" parent="content/ButtonGroup" unique_id=308730553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0018677413, 0, 0)
 
-[node name="Button" parent="content/group1" unique_id=1185921239 instance=ExtResource("5_hujib")]
+[node name="Button" parent="content/ButtonGroup/Low" unique_id=1185921239 instance=ExtResource("5_hujib")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05485339, -0.00024139509, 0.1539322)
 
-[node name="IndicatorLight" parent="content/group1" unique_id=1367231783 instance=ExtResource("6_dbq1w")]
+[node name="IndicatorLight" parent="content/ButtonGroup/Low" unique_id=1367231783 instance=ExtResource("6_dbq1w")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -0.055, -0.024, 0.15263893)
 
-[node name="label_3d2" type="Label3D" parent="content/group1" unique_id=1289870086]
+[node name="label_3d2" type="Label3D" parent="content/ButtonGroup/Low" unique_id=1289870086]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -0.055, -0.042371035, 0.148)
 pixel_size = 0.0015
 modulate = Color(0.7461799, 0.74617994, 0.7461798, 1)
@@ -38,16 +44,16 @@ text = "Low"
 font_size = 50
 outline_size = 2
 
-[node name="group2" type="Node3D" parent="content" unique_id=2083347942]
+[node name="Middle" type="Node3D" parent="content/ButtonGroup" unique_id=2083347942]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.056630537, 0, 0)
 
-[node name="Button" parent="content/group2" unique_id=1681897295 instance=ExtResource("5_hujib")]
+[node name="Button" parent="content/ButtonGroup/Middle" unique_id=1681897295 instance=ExtResource("5_hujib")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05485339, -0.00024139509, 0.1539322)
 
-[node name="IndicatorLight" parent="content/group2" unique_id=353128866 instance=ExtResource("6_dbq1w")]
+[node name="IndicatorLight" parent="content/ButtonGroup/Middle" unique_id=353128866 instance=ExtResource("6_dbq1w")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -0.055, -0.024, 0.15263893)
 
-[node name="label_3d2" type="Label3D" parent="content/group2" unique_id=17113646]
+[node name="label_3d2" type="Label3D" parent="content/ButtonGroup/Middle" unique_id=17113646]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -0.055, -0.042371035, 0.148)
 pixel_size = 0.0015
 modulate = Color(0.7461799, 0.74617994, 0.7461798, 1)
@@ -55,16 +61,16 @@ text = "Middle"
 font_size = 50
 outline_size = 2
 
-[node name="group3" type="Node3D" parent="content" unique_id=433357148]
+[node name="High" type="Node3D" parent="content/ButtonGroup" unique_id=433357148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11412077, 0, 0)
 
-[node name="Button" parent="content/group3" unique_id=582574995 instance=ExtResource("5_hujib")]
+[node name="Button" parent="content/ButtonGroup/High" unique_id=582574995 instance=ExtResource("5_hujib")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05485339, -0.00024139509, 0.1539322)
 
-[node name="IndicatorLight" parent="content/group3" unique_id=342010296 instance=ExtResource("6_dbq1w")]
+[node name="IndicatorLight" parent="content/ButtonGroup/High" unique_id=342010296 instance=ExtResource("6_dbq1w")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -0.055, -0.024, 0.15263893)
 
-[node name="label_3d2" type="Label3D" parent="content/group3" unique_id=1542325677]
+[node name="label_3d2" type="Label3D" parent="content/ButtonGroup/High" unique_id=1542325677]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -0.055, -0.042371035, 0.148)
 pixel_size = 0.0015
 modulate = Color(0.7461799, 0.74617994, 0.7461798, 1)
@@ -84,3 +90,11 @@ text = "Base frequency"
 font_size = 50
 outline_size = 10
 horizontal_alignment = 0
+
+[node name="ParameterBinding" type="Node" parent="content/ButtonGroup" unique_id=1074281541]
+script = ExtResource("binding")
+parameter = &"base_frequency"
+
+[connection signal="active_changed" from="content/ButtonGroup/Low/Button" to="content/ButtonGroup/Low/IndicatorLight" method="set_active"]
+[connection signal="active_changed" from="content/ButtonGroup/Middle/Button" to="content/ButtonGroup/Middle/IndicatorLight" method="set_active"]
+[connection signal="active_changed" from="content/ButtonGroup/High/Button" to="content/ButtonGroup/High/IndicatorLight" method="set_active"]

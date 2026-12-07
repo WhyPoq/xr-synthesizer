@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="HandPoseSet" format=3 uid="uid://c33ubs1loocua"]
+
+[ext_resource type="Script" uid="uid://bwx42ccochtc6" path="res://addons/hand_pose_detector/hand_pose_set.gd" id="1_set"]
+[ext_resource type="Script" uid="uid://bphgw275xnqsp" path="res://addons/hand_pose_detector/hand_pose.gd" id="2_pose"]
+[ext_resource type="Script" uid="uid://d38xb4tu6dr46" path="res://addons/hand_pose_detector/fitness_function.gd" id="3_fitness"]
+[ext_resource type="Resource" uid="uid://sy66yqr1xila" path="res://addons/hand_pose_detector/poses/thumbs_up.tres" id="4_thumbs"]
+[ext_resource type="Resource" uid="uid://ra50ueubhepa" path="res://addons/hand_pose_detector/poses/point_thumb_up.tres" id="5_point_thumb"]
+[ext_resource type="Resource" uid="uid://ceofxcl7q122" path="res://addons/hand_pose_detector/poses/point.tres" id="6_point"]
+[ext_resource type="Resource" uid="uid://dgl2b6ftbpnrx" path="res://addons/hand_pose_detector/poses/peace_sign.tres" id="7_peace"]
+[ext_resource type="Resource" uid="uid://dhbqusuodrl3r" path="res://addons/hand_pose_detector/poses/fist.tres" id="8_fist"]
+[ext_resource type="Resource" uid="uid://xghyj4mh4av2" path="res://addons/hand_pose_detector/poses/spock.tres" id="9_spock"]
+[ext_resource type="Resource" uid="uid://c5pg3bqcsep5y" path="res://addons/hand_pose_detector/poses/metal.tres" id="10_metal"]
+
+[sub_resource type="Resource" id="PinchDistance"]
+script = ExtResource("3_fitness")
+from = 30.0
+to = 15.0
+
+[sub_resource type="Resource" id="Pinch"]
+script = ExtResource("2_pose")
+pose_name = "Index Pinch"
+hold_time = 0.05
+release_time = 0.08
+distance_thumb_index = SubResource("PinchDistance")
+
+[resource]
+script = ExtResource("1_set")
+poses = Array[ExtResource("2_pose")]([SubResource("Pinch"), ExtResource("4_thumbs"), ExtResource("5_point_thumb"), ExtResource("6_point"), ExtResource("7_peace"), ExtResource("8_fist"), ExtResource("9_spock"), ExtResource("10_metal")])

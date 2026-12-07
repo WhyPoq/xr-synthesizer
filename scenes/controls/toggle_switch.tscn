@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://cks8rdbxcal3i"]
+
+[ext_resource type="PackedScene" uid="uid://dqvnia6ktbs4j" path="res://assets/synth_assets/controls/toggle_switch.glb" id="1_7qq08"]
+[ext_resource type="Script" path="res://scripts/controls/synth_switch.gd" id="2_switch"]
+[ext_resource type="Script" path="res://scripts/controls/control_touch_area.gd" id="3_touch"]
+[ext_resource type="Script" path="res://scripts/controls/control_motion.gd" id="4_motion"]
+
+[sub_resource type="BoxShape3D" id="TouchShape"]
+size = Vector3(0.02, 0.028, 0.018)
+
+[sub_resource type="BoxShape3D" id="ReleaseShape"]
+size = Vector3(0.044, 0.052, 0.042)
+
+[node name="Switch" type="Node3D" unique_id=6562602]
+script = ExtResource("2_switch")
+
+[node name="toggle_switch2" parent="." unique_id=1073893411 instance=ExtResource("1_7qq08")]
+
+[node name="Label3D" type="Label3D" parent="toggle_switch2/toggle_switch/Toggle" unique_id=1356496225]
+transform = Transform3D(0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.04, 0, 0.008, 0.0042)
+text = "1"
+outline_size = 0
+
+[node name="Label3D2" type="Label3D" parent="toggle_switch2/toggle_switch/Toggle" unique_id=300430189]
+transform = Transform3D(0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.04, 0, -0.008, 0.0042)
+text = "o"
+outline_size = 0
+
+[node name="Motion" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("4_motion")
+target = NodePath("../toggle_switch2/toggle_switch/Toggle")
+property = NodePath("rotation_degrees")
+inactive_offset = Vector3(18, 0, 0)
+active_offset = Vector3(-18, 0, 0)
+
+[node name="TouchArea" type="Area3D" parent="." node_paths=PackedStringArray("release_area")]
+position = Vector3(0, 0, 0.004)
+collision_layer = 1048576
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_touch")
+release_area = NodePath("ReleaseArea")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea"]
+shape = SubResource("TouchShape")
+
+[node name="ReleaseArea" type="Area3D" parent="TouchArea"]
+collision_layer = 0
+collision_mask = 2097152
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea/ReleaseArea"]
+shape = SubResource("ReleaseShape")
+
+[connection signal="activated" from="TouchArea" to="." method="toggle"]
