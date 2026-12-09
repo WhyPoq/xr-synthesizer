@@ -10,12 +10,12 @@ const REFERENCE_QUESTIONS := ["wave", "filter", "pluck"]
 
 static func steps() -> Array[Dictionary]:
 	return [
-		{"title": "Make your first sound", "body": "Play. Listen. Learn.\nBuild sounds one step at a time.", "stage": 0},
-		{"title": "Volume + wave", "body": "Pinch Volume to change loudness.\nTry each wave. Play the keys.\nWatch the scope.", "stage": 0},
-		{"title": "Which wave?", "body": "Listen, then choose the same wave.\nPlay C4 to compare.", "stage": 0, "question": "wave",
-		 "hint": "Choose Triangle.\nPlay C4 to compare."},
-		{"title": "Low or high?", "body": "Base Frequency changes pitch.\nTry Low, Middle and High.\nPlay the keys.", "stage": 1},
-		{"title": "Soften the sound", "body": "The filter removes bright sounds.\nPinch its slider. Try it.\nListen as you play.", "stage": 2},
+		{"title": "Learn to make sounds using synthesizer", "body": "Tweak synth settings and listen to the sound it produces", "stage": 0},
+		{"title": "Volume and wave shape", "body": "1. Pinch Volume slider to change loudness.\n2. Wave Shape is the base of the sound, try changing it, play on the keyboard and listen.\nScreen on the right shows the signal", "stage": 0},
+		{"title": "Guess wave", "body": "Listen, then choose the same wave as you hear.\nPlay first keyboard key to compare", "stage": 0, "question": "wave",
+		 "hint": "Choose triangle shape"},
+		{"title": "Base frequency", "body": "Base Frequency changes pitch.\nTry Low, Middle and High. Play the keys", "stage": 1},
+		{"title": "Low pass filter", "body": "The filter removes bright sounds.\nPinch its slider. Try it.\nListen as you play.", "stage": 2},
 		{"title": "Match the sound", "body": "Match the wave and filter.\nUse Middle. Try C4.\nWithin ±500 Hz is fine.", "stage": 2, "question": "filter",
 		 "hint": "Saw · Middle · Filter ON\nCutoff: 2,000 Hz (±500).\nEnvelope OFF."},
 		{"title": "Shape the loudness", "body": "Attack: rise. Decay: fall.\nSustain: hold. Release: fade.\nTry the envelope sliders.", "stage": 3},

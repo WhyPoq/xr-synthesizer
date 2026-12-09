@@ -203,7 +203,7 @@ transform = Transform3D(0.19825, 0.69453377, -0.69160676, -0.33681118, 0.7109166
 light_color = Color(0.9999998, 0.96297055, 0.9031765, 1)
 light_energy = 2.0
 
-[node name="TutorialScreen" parent="content" unique_id=633420275 instance=ExtResource("2_65mes") node_paths=PackedStringArray("instrument")]
+[node name="TutorialScreen" parent="content" unique_id=633420275 node_paths=PackedStringArray("instrument") instance=ExtResource("2_65mes")]
 transform = Transform3D(1.1109859, 0, 1.0078245, 0, 1.5, 0, -1.0078245, 0, 1.1109859, -0.67957795, 0, 0.2891882)
 instrument = NodePath("../Synth")
 

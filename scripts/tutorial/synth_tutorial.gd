@@ -13,6 +13,7 @@ var showing_hint := false
 var transitioning := false
 var lessons: Array[Dictionary] = SynthTutorialLessons.steps()
 var _visited := {}
+var _completed_steps := {}
 var _generation := 0
 var _reference_synth: SynthInstrument
 var _reference_note_id := -1
@@ -112,8 +113,13 @@ func perform_action(index: int) -> void:
 			_refresh_display()
 		2: listen()
 		3:
-			if lessons[step_index].has("question"): submit()
-			else: go_to_step(step_index + 1)
+			if _needs_submission(): submit()
+			else:
+				_completed_steps[step_index] = true
+				go_to_step(step_index + 1)
+
+func _needs_submission() -> bool:
+	return lessons[step_index].has("question") and not _completed_steps.has(step_index)
 
 func listen() -> void:
 	if not instrument or not lessons[step_index].has("question"): return
@@ -168,7 +174,11 @@ func submit() -> void:
 	if transitioning or not instrument: return
 	var lesson := lessons[step_index]
 	if not lesson.has("question"): return
+	if _completed_steps.has(step_index):
+		go_to_step(step_index + 1)
+		return
 	var correct := SynthTutorialLessons.answer_matches(lesson.question, instrument.patch)
+	if correct: _completed_steps[step_index] = true
 	answer_checked.emit(correct)
 	showing_hint = false
 	_refresh_display()
@@ -193,19 +203,18 @@ func _refresh_display() -> void:
 	_refresh_actions()
 
 func _refresh_actions() -> void:
-	var lesson := lessons[step_index]
-	var names := ["Back", "Hint", "Listen", "Submit" if lesson.has("question") else "Next"]
+	var names := ["Back", "Hint", "Listen", "Submit" if _needs_submission() else "Next"]
 	for i in _buttons.size():
 		var enabled := action_enabled(i)
 		var label: Label3D = _buttons[i].get_node("ActionLabel")
 		label.text = names[i] if enabled else ""
 		label.modulate = Color(0.88, 1.0, 0.92) if enabled else Color(0.25, 0.3, 0.27)
 		var touch: ControlTouchArea = _buttons[i].get_node("TouchArea")
-		touch.set_deferred("collision_layer", 1048576 if enabled else 0)
-		if not enabled and not _button_pulsing.get(i, false): _buttons[i].set_active(false)
+		# Physical buttons remain usable even when their action label is blank.
+		touch.set_deferred("collision_layer", 1048576)
 
 func _on_button_pressed(index: int) -> void:
-	if not action_enabled(index): return
+	if index < 0 or index >= _buttons.size(): return
 	# Animate before navigation changes this button's action or disables it.
 	_button_held[index] = true
 	_button_pulsing[index] = true
@@ -218,7 +227,7 @@ func _on_button_released(index: int) -> void:
 	if _press_timers[index].is_stopped(): _finish_button_press(index)
 
 func _on_press_timeout(index: int) -> void:
-	if not _button_held.get(index, false) or not action_enabled(index): _finish_button_press(index)
+	if not _button_held.get(index, false): _finish_button_press(index)
 
 func _finish_button_press(index: int) -> void:
 	_button_pulsing[index] = false

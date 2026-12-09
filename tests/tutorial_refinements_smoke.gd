@@ -86,6 +86,12 @@ func _run() -> void:
 		check(hint_box.position.y > -0.035, "Hint overlaps feedback/actions")
 	var finger := Node3D.new()
 	root.add_child(finger)
+	for name in ["ButtonLeft", "ButtonHint", "ButtonListen"]:
+		await exercise_button(tutorial, 0, name, finger)
+		check(tutorial.step_index == 0 and not tutorial.showing_hint and tutorial.get_node_or_null("ReferenceSynth") == null, "Unassigned button performed an action: " + name)
+		check(tutorial.get_node("content/" + name + "/TouchArea").collision_layer == 1048576, "Unassigned button is not touchable: " + name)
+	await exercise_button(tutorial, 11, "ButtonRight", finger)
+	check(tutorial.step_index == 11, "Unassigned final button advanced beyond completion")
 	await exercise_button(tutorial, 1, "ButtonLeft", finger)
 	await exercise_button(tutorial, 0, "ButtonRight", finger)
 	await exercise_button(tutorial, 2, "ButtonHint", finger)
@@ -100,15 +106,18 @@ func _run() -> void:
 	await create_timer(0.1).timeout
 	var first := toggle.find_child("SwitchText_01", true, false) as Node3D
 	var second := toggle.find_child("SwitchText_02", true, false) as Node3D
-	check(first != null and second != null, "Fixed switch labels are missing")
+	check(first != null and second != null, "Switch labels are missing")
 	if first and second:
-		var first_transform := first.global_transform
-		var second_transform := second.global_transform
+		check(first.get_parent() == toggle.motion.target and second.get_parent() == toggle.motion.target, "Labels must be attached to Toggle")
+		var first_transform := first.transform
+		var second_transform := second.transform
 		for value in [false, true]:
+			var previous_transform := first.global_transform
 			toggle.set_value(value)
 			await create_timer(0.1).timeout
 			check(first.is_visible_in_tree() and second.is_visible_in_tree(), "A switch label disappears when toggled")
-			check(first.global_transform.is_equal_approx(first_transform) and second.global_transform.is_equal_approx(second_transform), "Switch labels move with the rocker")
+			check(first.transform.is_equal_approx(first_transform) and second.transform.is_equal_approx(second_transform), "Switch labels slipped relative to the rocker")
+			check(not first.global_transform.is_equal_approx(previous_transform), "Switch labels did not move with the rocker")
 	check(toggle.find_children("*", "Label3D", true, false).is_empty(), "Duplicate moving switch labels remain")
 	var patch := SynthTutorialLessons.reference_patch("pluck")
 	check(is_equal_approx(patch.decay_seconds, 0.3) and is_equal_approx(patch.sustain_level, 0.2) and is_equal_approx(patch.release_seconds, 0.4), "Pluck preset settings are wrong")

@@ -1,109 +1,108 @@
 [gd_scene format=3 uid="uid://bk7dvjsi0obg5"]
 
-[ext_resource type="PackedScene" path="res://assets/synth_assets/modules/tutorial_screen.glb" id="1_screen"]
-[ext_resource type="PackedScene" path="res://scenes/controls/plastic_button.tscn" id="2_button"]
-[ext_resource type="Script" path="res://scripts/tutorial/synth_tutorial.gd" id="3_tutorial"]
+[ext_resource type="PackedScene" uid="uid://1gl33te01ixf" path="res://assets/synth_assets/modules/tutorial_screen.glb" id="1_screen"]
+[ext_resource type="PackedScene" uid="uid://bdpnotjqiehla" path="res://scenes/controls/plastic_button.tscn" id="2_button"]
+[ext_resource type="Script" uid="uid://dghems7ymdf8j" path="res://scripts/tutorial/synth_tutorial.gd" id="3_tutorial"]
 
-[node name="TutorialScreen" type="Node3D"]
-scale = Vector3(1.5, 1.5, 1.5)
+[node name="TutorialScreen" type="Node3D" unique_id=1782244365]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 script = ExtResource("3_tutorial")
 
-[node name="base" parent="." instance=ExtResource("1_screen")]
+[node name="base" parent="." unique_id=193169823 instance=ExtResource("1_screen")]
 
-[node name="content" type="Node3D" parent="."]
+[node name="content" type="Node3D" parent="." unique_id=43186856]
 
-[node name="ButtonLeft" parent="content" instance=ExtResource("2_button")]
-position = Vector3(-0.0675, -0.1073406488, 0.1144171394)
+[node name="ButtonLeft" parent="content" unique_id=2050235441 instance=ExtResource("2_button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0675, -0.10734065, 0.114417136)
 
-[node name="ActionLabel" type="Label3D" parent="content/ButtonLeft"]
-position = Vector3(0, 0.042, -0.0034671394)
+[node name="ActionLabel" type="Label3D" parent="content/ButtonLeft" unique_id=1308788822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04720021, -0.0034671426)
 pixel_size = 0.00022
+modulate = Color(0.88, 1, 0.92, 1)
 font_size = 30
 outline_size = 3
-modulate = Color(0.88, 1, 0.92, 1)
 
-[node name="ButtonHint" parent="content" instance=ExtResource("2_button")]
-position = Vector3(-0.0225, -0.1073406488, 0.1144171394)
+[node name="ButtonHint" parent="content" unique_id=1658624433 instance=ExtResource("2_button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0225, -0.10734065, 0.114417136)
 
-[node name="ActionLabel" type="Label3D" parent="content/ButtonHint"]
-position = Vector3(0, 0.042, -0.0034671394)
+[node name="ActionLabel" type="Label3D" parent="content/ButtonHint" unique_id=1796337240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04720021, -0.0034671426)
 pixel_size = 0.00022
+modulate = Color(0.88, 1, 0.92, 1)
 font_size = 30
 outline_size = 3
-modulate = Color(0.88, 1, 0.92, 1)
 
-[node name="ButtonListen" parent="content" instance=ExtResource("2_button")]
-position = Vector3(0.0225, -0.1073406488, 0.1144171394)
+[node name="ButtonListen" parent="content" unique_id=1896482958 instance=ExtResource("2_button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0225, -0.10734065, 0.114417136)
 
-[node name="ActionLabel" type="Label3D" parent="content/ButtonListen"]
-position = Vector3(0, 0.042, -0.0034671394)
+[node name="ActionLabel" type="Label3D" parent="content/ButtonListen" unique_id=1518609006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04720021, -0.0034671426)
 pixel_size = 0.00022
+modulate = Color(0.88, 1, 0.92, 1)
 font_size = 30
 outline_size = 3
-modulate = Color(0.88, 1, 0.92, 1)
 
-[node name="ButtonRight" parent="content" instance=ExtResource("2_button")]
-position = Vector3(0.0675, -0.1073406488, 0.1144171394)
+[node name="ButtonRight" parent="content" unique_id=1325823921 instance=ExtResource("2_button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0675, -0.10734065, 0.114417136)
 
-[node name="ActionLabel" type="Label3D" parent="content/ButtonRight"]
-position = Vector3(0, 0.042, -0.0034671394)
+[node name="ActionLabel" type="Label3D" parent="content/ButtonRight" unique_id=1313586778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04720021, -0.0034671426)
 pixel_size = 0.00022
+modulate = Color(0.88, 1, 0.92, 1)
 font_size = 30
 outline_size = 3
-modulate = Color(0.88, 1, 0.92, 1)
 
-[node name="Display" type="Node3D" parent="."]
-position = Vector3(0, 0, 0.11095)
+[node name="Display" type="Node3D" parent="." unique_id=1907980420]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.11095)
 
-[node name="Progress" type="Label3D" parent="Display"]
-position = Vector3(0, 0.102, 0)
+[node name="Progress" type="Label3D" parent="Display" unique_id=1486484846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.102, 0)
 pixel_size = 0.00022
-font_size = 24
-outline_size = 3
 modulate = Color(0.6, 0.85, 0.7, 1)
 text = "1 / 11"
-autowrap_mode = 3
-width = 800
-
-[node name="Title" type="Label3D" parent="Display"]
-position = Vector3(0, 0.082, 0)
-pixel_size = 0.00022
-font_size = 42
+font_size = 24
 outline_size = 3
+autowrap_mode = 3
+width = 800.0
+
+[node name="Title" type="Label3D" parent="Display" unique_id=1883124775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.082, 0)
+pixel_size = 0.00022
 modulate = Color(0.88, 1, 0.92, 1)
 text = "Make your first sound"
+font_size = 42
+outline_size = 3
 autowrap_mode = 3
-width = 800
+width = 800.0
 
-[node name="Body" type="Label3D" parent="Display"]
-position = Vector3(0, 0.063, 0)
+[node name="Body" type="Label3D" parent="Display" unique_id=1440194182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.063, 0)
 pixel_size = 0.00022
+modulate = Color(0.88, 1, 0.92, 1)
+text = "Play. Listen. Learn.
+Build sounds one step at a time.
+"
 font_size = 36
 outline_size = 3
-modulate = Color(0.88, 1, 0.92, 1)
-text = "Play. Listen. Learn.\nBuild sounds one step at a time."
-autowrap_mode = 3
-width = 800
 vertical_alignment = 0
+autowrap_mode = 3
+width = 800.0
 
-[node name="Feedback" type="Label3D" parent="Display"]
-position = Vector3(0, -0.043, 0)
+[node name="Feedback" type="Label3D" parent="Display" unique_id=726568459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.043, 0)
 pixel_size = 0.00022
+modulate = Color(0.5, 1, 0.65, 1)
 font_size = 28
 outline_size = 3
-modulate = Color(0.5, 1, 0.65, 1)
-text = ""
 autowrap_mode = 3
-width = 800
+width = 800.0
 
-[node name="Hint" type="Label3D" parent="Display"]
+[node name="Hint" type="Label3D" parent="Display" unique_id=919104067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, 0)
 visible = false
-position = Vector3(0, 0.014, 0)
 pixel_size = 0.00022
-font_size = 32
-outline_size = 3
 modulate = Color(0.65, 0.9, 1, 1)
-text = ""
-autowrap_mode = 3
-width = 800
+outline_size = 3
 vertical_alignment = 0
+autowrap_mode = 3
+width = 800.0

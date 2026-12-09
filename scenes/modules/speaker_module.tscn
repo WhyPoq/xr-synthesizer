@@ -25,7 +25,7 @@ script = ExtResource("4_audio")
 [node name="TestMidi" parent="content" unique_id=2102519050 instance=ExtResource("5_button")]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, -0.12, 0.16)
 
-[node name="Button" parent="content/TestMidi/push_button2/push_button" parent_id_path=PackedInt32Array(2102519050, 16830670, 728911683) index="0" unique_id=198530612]
+[node name="Button" parent="content/TestMidi/push_button2/push_button" parent_id_path=PackedInt32Array(2102519050, 16830670, 1418013119) index="0" unique_id=2058204883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 3.489852e-05, 0.0041240454)
 
 [node name="TouchArea" parent="content/TestMidi" index="2" node_paths=PackedStringArray("release_area")]
@@ -46,7 +46,7 @@ midi_file = "res://resources/midi/test.mid"
 [node name="TestMidi2" parent="content" unique_id=1185921239 instance=ExtResource("5_button")]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0.1187436, -0.12, 0.16)
 
-[node name="Button" parent="content/TestMidi2/push_button2/push_button" parent_id_path=PackedInt32Array(1185921239, 16830670, 728911683) index="0" unique_id=198530612]
+[node name="Button" parent="content/TestMidi2/push_button2/push_button" parent_id_path=PackedInt32Array(1185921239, 16830670, 1418013119) index="0" unique_id=2058204883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 3.489852e-05, 0.0041240454)
 
 [node name="TouchArea" parent="content/TestMidi2" index="2" node_paths=PackedStringArray("release_area")]
@@ -67,7 +67,7 @@ midi_file = "res://resources/midi/midi1.mid"
 [node name="TestMidi3" parent="content" unique_id=946375809 instance=ExtResource("5_button")]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0.24087895, -0.12, 0.16)
 
-[node name="Button" parent="content/TestMidi3/push_button2/push_button" parent_id_path=PackedInt32Array(946375809, 16830670, 728911683) index="0" unique_id=198530612]
+[node name="Button" parent="content/TestMidi3/push_button2/push_button" parent_id_path=PackedInt32Array(946375809, 16830670, 1418013119) index="0" unique_id=2058204883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 3.489852e-05, 0.0041240454)
 
 [node name="TouchArea" parent="content/TestMidi3" index="2" node_paths=PackedStringArray("release_area")]
@@ -88,7 +88,7 @@ midi_file = "res://resources/midi/midi1_2.mid"
 [node name="TestMidi4" parent="content" unique_id=292715692 instance=ExtResource("5_button")]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0.358137, -0.12, 0.16)
 
-[node name="Button" parent="content/TestMidi4/push_button2/push_button" parent_id_path=PackedInt32Array(292715692, 16830670, 728911683) index="0" unique_id=198530612]
+[node name="Button" parent="content/TestMidi4/push_button2/push_button" parent_id_path=PackedInt32Array(292715692, 16830670, 1418013119) index="0" unique_id=2058204883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 3.489852e-05, 0.0041240454)
 
 [node name="TouchArea" parent="content/TestMidi4" index="2" node_paths=PackedStringArray("release_area")]
@@ -109,7 +109,7 @@ midi_file = "res://resources/midi/midi2.mid"
 [node name="TestMidi5" parent="content" unique_id=1129445846 instance=ExtResource("5_button")]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0.49509752, -0.12, 0.16)
 
-[node name="Button" parent="content/TestMidi5/push_button2/push_button" parent_id_path=PackedInt32Array(1129445846, 16830670, 728911683) index="0" unique_id=198530612]
+[node name="Button" parent="content/TestMidi5/push_button2/push_button" parent_id_path=PackedInt32Array(1129445846, 16830670, 1418013119) index="0" unique_id=2058204883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 3.489852e-05, 0.0041240454)
 
 [node name="TouchArea" parent="content/TestMidi5" index="2" node_paths=PackedStringArray("release_area")]
