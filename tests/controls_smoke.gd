@@ -189,10 +189,11 @@ func _check_buttons(instrument: SynthInstrument) -> bool:
 				assert(is_equal_approx(motion.inactive_offset.z, 0.002))
 				assert(is_equal_approx(motion.active_offset.z, -0.0045))
 			else:
-				for label in motion.target.find_children("*", "Label3D", true, false):
-					assert(label.get_parent() == motion.target)
-					assert(label.visible and label.position.z > 0.0037)
-	assert(filter_switch.motion.target.get_child_count() == 3) # Indicator mesh plus both painted labels.
+				for label_name in ["SwitchText_01", "SwitchText_02"]:
+					var label := node.find_child(label_name, true, false) as Node3D
+					assert(label != null and label.visible)
+					assert(not motion.target.is_ancestor_of(label))
+	assert(filter_switch.motion.target.get_child_count() == 1) # Indicator moves; both fixed labels stay on the frame.
 	var off_light := instrument.get_node("Envelope/content/IndicatorLight") as SynthIndicatorLight
 	assert(off_light._material.albedo_color.is_equal_approx(Color.RED))
 	assert(on_light._material.albedo_color.is_equal_approx(Color.GREEN))
