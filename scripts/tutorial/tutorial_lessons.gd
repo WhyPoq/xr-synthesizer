@@ -39,7 +39,7 @@ static func steps() -> Array[Dictionary]:
 		if int(lesson.stage) > previous_stage:
 			var module: Array = modules[int(lesson.stage)]
 			expanded.append({"id": "unlock_" + module[0], "title": "Unlock " + module[1],
-				"body": "Hold your hand in the Unlock square\nfor 2 seconds.", "stage": previous_stage, "unlock": module[0]})
+				"body": "Hold your hand in the Unlock cube\nfor 2 seconds.", "stage": previous_stage, "unlock": module[0]})
 			previous_stage = int(lesson.stage)
 		expanded.append(lesson)
 	return expanded

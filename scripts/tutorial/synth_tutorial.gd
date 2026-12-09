@@ -16,6 +16,9 @@ var _visited := {}
 var _completed_steps := {}
 var _unlocked_modules := {}
 var _unlock_zone: SynthModuleUnlockZone
+var _unlock_zones := {}
+const UNLOCK_SCENE = preload("res://scenes/tutorial/module_unlock_zone.tscn")
+const HAND_INTERACTOR = preload("res://scripts/controls/hand_interactor.gd")
 var _reference_synth: SynthInstrument
 var _reference_note_id := -1
 var _reference_timer: Timer
@@ -64,6 +67,7 @@ func _ready() -> void:
 	_begin.call_deferred()
 
 func _begin() -> void:
+	_prepare_unlock_zones()
 	if instrument:
 		instrument.all_notes_off()
 		instrument.set_parameter(&"waveform", SynthPatch.Waveform.SINE)
@@ -84,6 +88,8 @@ func go_to_step(index: int) -> void:
 	_clear_feedback()
 	var lesson := lessons[step_index]
 	var stage: int = lesson.stage
+	# A completed unlock step already exposes its new module while awaiting Next.
+	if lesson.has("unlock") and _unlocked_modules.has(lesson.unlock): stage += 1
 	if instrument:
 		var base_active := stage >= 1 and _unlocked_modules.has("BaseFrequency")
 		var filter_active := stage >= 2 and _unlocked_modules.has("LowPassFilter")
@@ -138,32 +144,46 @@ func perform_action(index: int) -> void:
 func _needs_submission() -> bool:
 	return lessons[step_index].has("question") and not _completed_steps.has(step_index)
 
-func _show_unlock_zone(module_name: String) -> void:
+func _prepare_unlock_zones() -> void:
 	if not instrument: return
-	var module := instrument.get_node_or_null(module_name) as Node3D
-	if module == null: return
-	_unlock_zone = SynthModuleUnlockZone.new()
-	_unlock_zone.name = "TutorialUnlock"
-	_unlock_zone.position = Vector3(-0.2, 0, 0.23)
-	var hand_script := load("res://scripts/controls/hand_interactor.gd")
+	var tracked_hands: Array[Node3D] = []
 	for node in get_tree().root.find_children("*", "Area3D", true, false):
-		if node.get_script() == hand_script: _unlock_zone.hands.append(node)
-	_unlock_zone.unlocked.connect(_finish_module_unlock.bind(module_name, step_index))
-	module.add_child(_unlock_zone)
+		if node.get_script() == HAND_INTERACTOR: tracked_hands.append(node)
+	# Enter the tree while the scene loads, so Mobile/XR can prepare pipelines.
+	# Keep these nodes, meshes, materials and audio players alive for every step.
+	for module_name in ["BaseFrequency", "LowPassFilter", "Envelope"]:
+		var module := instrument.get_node_or_null(module_name) as Node3D
+		if module == null or _unlock_zones.has(module_name): continue
+		var zone := UNLOCK_SCENE.instantiate() as SynthModuleUnlockZone
+		zone.name = "TutorialUnlock"
+		zone.visible = false
+		zone.hands.assign(tracked_hands)
+		zone.unlocked.connect(_on_unlock_zone_completed.bind(module_name))
+		module.add_child(zone)
+		_unlock_zones[module_name] = zone
+	if not _unlock_zones.is_empty(): SynthModuleUnlockZone.prewarm(self, UNLOCK_SCENE)
+
+func _show_unlock_zone(module_name: String) -> void:
+	_unlock_zone = _unlock_zones.get(module_name) as SynthModuleUnlockZone
+	if is_instance_valid(_unlock_zone): _unlock_zone.activate()
+
+func _on_unlock_zone_completed(module_name: String) -> void:
+	if is_instance_valid(_unlock_zone) and _unlock_zone == _unlock_zones.get(module_name):
+		_finish_module_unlock(module_name, step_index)
 
 func _hide_unlock_zone() -> void:
 	if is_instance_valid(_unlock_zone):
 		_unlock_zone.visible = false
 		_unlock_zone.set_physics_process(false)
-		_unlock_zone.queue_free()
 	_unlock_zone = null
 
 func _finish_module_unlock(module_name: String, unlock_step: int) -> void:
 	if step_index != unlock_step or lessons[step_index].get("unlock", "") != module_name: return
+	if _unlocked_modules.has(module_name): return
 	_unlocked_modules[module_name] = true
 	_completed_steps[step_index] = true
-	go_to_step(step_index + 1)
-	_show_feedback("Unlocked!", Color(0.5, 1.0, 0.65))
+	go_to_step(unlock_step)
+	_show_feedback("Unlocked! Press Next.", Color(0.5, 1.0, 0.65))
 
 func listen() -> void:
 	if not instrument or not lessons[step_index].has("question"): return
@@ -248,7 +268,7 @@ func _refresh_display() -> void:
 	body_label.text = _display_text(lesson.body)
 	body_label.font_size = _body_preferred_font_size
 	if lesson.has("unlock") and _unlocked_modules.has(lesson.unlock):
-		body_label.text = "Already unlocked.\nPress Next to continue."
+		body_label.text = "Unlocked.\nPress Next to continue."
 	hint_label.visible = showing_hint
 	hint_label.text = _display_text("Hint: " + lesson.hint) if showing_hint else ""
 	if showing_hint: _fit_hint_to_screen()
@@ -336,6 +356,11 @@ func _set_module_enabled(module_name: String, enabled: bool) -> void:
 
 func _exit_tree() -> void:
 	_hide_unlock_zone()
+	for zone in _unlock_zones.values():
+		if is_instance_valid(zone):
+			zone.hide()
+			zone.queue_free()
+	_unlock_zones.clear()
 	_stop_reference()
 
 func _notification(what: int) -> void:

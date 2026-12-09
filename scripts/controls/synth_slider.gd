@@ -35,6 +35,7 @@ func set_value(new_value: float, emit_change: bool = false) -> void:
 	grab_area.position = to_local(handle.global_position)
 	label.text = value_format % (value * display_scale)
 	if emit_change and not is_equal_approx(previous, value):
+		SynthControlFeedback.attach(self).slide(fraction)
 		value_changed.emit(value)
 
 

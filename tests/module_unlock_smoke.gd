@@ -13,16 +13,18 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func _run() -> void:
-	var zone := SynthModuleUnlockZone.new()
+	var zone := load("res://scenes/tutorial/module_unlock_zone.tscn").instantiate() as SynthModuleUnlockZone
 	root.add_child(zone)
 	zone.set_physics_process(false)
 	var events := {"count": 0}
 	zone.unlocked.connect(func(): events.count += 1)
-	check(zone.get_node("Square/UnlockLabel").text == "Unlock", "Unlock label missing")
+	check(zone.get_node("UnlockLabel").text == "Unlock", "Unlock label missing")
+	check(zone.get_node("UnlockLabel").position.y > zone.cube_size * zone.growth_multiplier * 0.5, "Unlock label must sit above the grown cube")
+	check(zone._visual.get_child(0).mesh is BoxMesh, "Unlock target must be a cube")
 	check(zone._material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and zone._material.albedo_color.a < 0.6, "Square is not semi-transparent")
 	for i in 5: zone.update_hold(0.1, {1: zone.global_position})
 	check(is_equal_approx(zone.progress, 0.25), "Hold timing is wrong")
-	check(zone._visual.scale.x > 1.0 and zone._visual.scale.x < 1.15, "Square must grow slightly while holding")
+	check(is_equal_approx(zone._visual.scale.x, 1.25), "Cube must grow substantially while holding")
 	zone.update_hold(0.1, {1: zone.global_position + Vector3(0.2, 0, 0)})
 	check(zone.progress == 0.0, "Leaving square must reset hold")
 	zone.update_hold(2.0, {1: zone.global_position})
@@ -79,21 +81,32 @@ func _run() -> void:
 		var unlock_index := tutorial.step_index
 		var content: Node3D = instrument.get_node(module_name + "/content")
 		check(not content.visible and not tutorial.action_enabled(3), "Module unlocked or Next enabled before hand hold: " + module_name)
-		tutorial.perform_action(3)
+		tutorial._buttons[3].press()
 		check(tutorial.step_index == unlock_index, "Next bypassed unlock: " + module_name)
 		var marker := tutorial._unlock_zone
 		check(marker != null and marker.get_parent() == instrument.get_node(module_name), "Unlock square must appear beside the locked module")
 		if marker == null: continue
-		check(marker.position.x < -0.15 and marker.position.z > 0.15 and marker.is_visible_in_tree(), "Square placement or visibility is wrong")
+		check(is_zero_approx(marker.position.x) and is_zero_approx(marker.position.y) and marker.position.z - marker.cube_size * marker.growth_multiplier * 0.5 > 0.15 and marker.position.z < 0.22 and marker.is_visible_in_tree(), "Cube must be centered in front of module with space to grow")
 		for i in 19: marker.update_hold(0.1, {1: marker.global_position})
 		check(not content.visible and tutorial.step_index == unlock_index, "Module unlocked too early")
 		marker.update_hold(0.1, {1: marker.global_position})
-		check(content.visible and tutorial.lessons[tutorial.step_index].id == pair[1], "Hold should unlock module and open its lesson")
+		check(content.visible and tutorial.step_index == unlock_index and tutorial.action_enabled(3), "Hold should unlock module and await Next on the unlock screen")
 		check(tutorial._unlock_zone == null, "Square should disappear after unlocking")
+		check(tutorial._buttons[3].get_node("ActionLabel").text == "Next", "Unlocked screen must offer Next")
+		await process_frame
+		await process_frame
+		check(tutorial.step_index == unlock_index, "Unlock advanced without pressing Next")
+		marker.unlocked.emit()
+		check(tutorial.step_index == unlock_index and content.visible, "Repeated completion event corrupted the completed unlock screen")
 		if module_name == "LowPassFilter": check(instrument.patch.filter_enabled, "New filter must be on")
 		if module_name == "Envelope": check(instrument.patch.envelope_enabled, "New envelope must be on")
+		tutorial._buttons[3].press()
+		check(tutorial.lessons[tutorial.step_index].id == pair[1], "Next should open the new module's explanation exactly once")
+		marker.unlocked.emit()
+		check(tutorial.lessons[tutorial.step_index].id == pair[1], "Late unlock callback skipped the module explanation")
 		tutorial.perform_action(0)
 		check(tutorial.step_index == unlock_index and tutorial._unlock_zone == null and tutorial.action_enabled(3), "Completed unlock should not require another hold")
+		check(content.visible, "Reviewing completed unlock must keep its module active")
 		tutorial.perform_action(3)
 		check(content.visible, "Next should work when reviewing a completed unlock")
 	# Directly opening a later lesson must never make an unearned module usable.

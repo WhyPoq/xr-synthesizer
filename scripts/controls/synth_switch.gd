@@ -23,4 +23,5 @@ func set_value(enabled: bool, emit_change: bool = false) -> void:
 	motion.set_active(value)
 	toggled.emit(value)
 	if emit_change and previous != value:
+		SynthControlFeedback.attach(self).click(&"switch")
 		value_changed.emit(value)

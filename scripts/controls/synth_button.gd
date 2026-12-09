@@ -10,6 +10,7 @@ var active: bool = false
 
 
 func press() -> void:
+	SynthControlFeedback.attach(self).click(&"button")
 	pressed.emit()
 
 

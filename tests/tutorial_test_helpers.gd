@@ -13,4 +13,6 @@ static func finish_unlock(tutorial: SynthTutorial) -> bool:
 	var previous := tutorial.step_index
 	for i in 20:
 		marker.update_hold(0.1, {1: marker.global_position})
+	if tutorial.step_index != previous or not tutorial.action_enabled(3): return false
+	tutorial.perform_action(3)
 	return tutorial.step_index == previous + 1
