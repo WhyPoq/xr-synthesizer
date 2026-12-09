@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cxfr8htf84tg0"]
 
 [ext_resource type="Texture2D" uid="uid://dtr12vbdtkocu" path="res://assets/empty_play_room_1k.exr" id="1_fjjnq"]
+[ext_resource type="PackedScene" uid="uid://bk7dvjsi0obg5" path="res://scenes/modules/tutorial_screen.tscn" id="2_65mes"]
 [ext_resource type="PackedScene" uid="uid://cf4fvq6d5wdue" path="res://examples/hands/label.tscn" id="2_mprnd"]
 [ext_resource type="PackedScene" uid="uid://b2iau0qgq0g6d" path="res://scenes/modules/oscilloscope_module.tscn" id="2_rnub3"]
 [ext_resource type="PackedScene" uid="uid://tv8phrqws1vo" path="res://scenes/modules/base_frequency_module.tscn" id="2_tjuca"]
@@ -201,6 +202,10 @@ environment = SubResource("Environment_tjuca")
 transform = Transform3D(0.19825, 0.69453377, -0.69160676, -0.33681118, 0.71091664, 0.6173781, 0.92046475, 0.11054569, 0.374866, 0, 0.3736403, 0.41829133)
 light_color = Color(0.9999998, 0.96297055, 0.9031765, 1)
 light_energy = 2.0
+
+[node name="TutorialScreen" parent="content" unique_id=633420275 instance=ExtResource("2_65mes") node_paths=PackedStringArray("instrument")]
+transform = Transform3D(1.1109859, 0, 1.0078245, 0, 1.5, 0, -1.0078245, 0, 1.1109859, -0.67957795, 0, 0.2891882)
+instrument = NodePath("../Synth")
 
 [node name="Synth" type="Node3D" parent="content" unique_id=70794089 node_paths=PackedStringArray("audio_output")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12845683, 0)

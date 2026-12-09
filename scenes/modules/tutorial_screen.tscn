@@ -1,0 +1,109 @@
+[gd_scene format=3 uid="uid://bk7dvjsi0obg5"]
+
+[ext_resource type="PackedScene" path="res://assets/synth_assets/modules/tutorial_screen.glb" id="1_screen"]
+[ext_resource type="PackedScene" path="res://scenes/controls/plastic_button.tscn" id="2_button"]
+[ext_resource type="Script" path="res://scripts/tutorial/synth_tutorial.gd" id="3_tutorial"]
+
+[node name="TutorialScreen" type="Node3D"]
+scale = Vector3(1.5, 1.5, 1.5)
+script = ExtResource("3_tutorial")
+
+[node name="base" parent="." instance=ExtResource("1_screen")]
+
+[node name="content" type="Node3D" parent="."]
+
+[node name="ButtonLeft" parent="content" instance=ExtResource("2_button")]
+position = Vector3(-0.0675, -0.1073406488, 0.1144171394)
+
+[node name="ActionLabel" type="Label3D" parent="content/ButtonLeft"]
+position = Vector3(0, 0.042, -0.0034671394)
+pixel_size = 0.00022
+font_size = 30
+outline_size = 3
+modulate = Color(0.88, 1, 0.92, 1)
+
+[node name="ButtonHint" parent="content" instance=ExtResource("2_button")]
+position = Vector3(-0.0225, -0.1073406488, 0.1144171394)
+
+[node name="ActionLabel" type="Label3D" parent="content/ButtonHint"]
+position = Vector3(0, 0.042, -0.0034671394)
+pixel_size = 0.00022
+font_size = 30
+outline_size = 3
+modulate = Color(0.88, 1, 0.92, 1)
+
+[node name="ButtonListen" parent="content" instance=ExtResource("2_button")]
+position = Vector3(0.0225, -0.1073406488, 0.1144171394)
+
+[node name="ActionLabel" type="Label3D" parent="content/ButtonListen"]
+position = Vector3(0, 0.042, -0.0034671394)
+pixel_size = 0.00022
+font_size = 30
+outline_size = 3
+modulate = Color(0.88, 1, 0.92, 1)
+
+[node name="ButtonRight" parent="content" instance=ExtResource("2_button")]
+position = Vector3(0.0675, -0.1073406488, 0.1144171394)
+
+[node name="ActionLabel" type="Label3D" parent="content/ButtonRight"]
+position = Vector3(0, 0.042, -0.0034671394)
+pixel_size = 0.00022
+font_size = 30
+outline_size = 3
+modulate = Color(0.88, 1, 0.92, 1)
+
+[node name="Display" type="Node3D" parent="."]
+position = Vector3(0, 0, 0.11095)
+
+[node name="Progress" type="Label3D" parent="Display"]
+position = Vector3(0, 0.102, 0)
+pixel_size = 0.00022
+font_size = 24
+outline_size = 3
+modulate = Color(0.6, 0.85, 0.7, 1)
+text = "1 / 11"
+autowrap_mode = 3
+width = 800
+
+[node name="Title" type="Label3D" parent="Display"]
+position = Vector3(0, 0.082, 0)
+pixel_size = 0.00022
+font_size = 42
+outline_size = 3
+modulate = Color(0.88, 1, 0.92, 1)
+text = "Make your first sound"
+autowrap_mode = 3
+width = 800
+
+[node name="Body" type="Label3D" parent="Display"]
+position = Vector3(0, 0.063, 0)
+pixel_size = 0.00022
+font_size = 36
+outline_size = 3
+modulate = Color(0.88, 1, 0.92, 1)
+text = "Play. Listen. Learn.\nBuild sounds one step at a time."
+autowrap_mode = 3
+width = 800
+vertical_alignment = 0
+
+[node name="Feedback" type="Label3D" parent="Display"]
+position = Vector3(0, -0.043, 0)
+pixel_size = 0.00022
+font_size = 28
+outline_size = 3
+modulate = Color(0.5, 1, 0.65, 1)
+text = ""
+autowrap_mode = 3
+width = 800
+
+[node name="Hint" type="Label3D" parent="Display"]
+visible = false
+position = Vector3(0, 0.014, 0)
+pixel_size = 0.00022
+font_size = 32
+outline_size = 3
+modulate = Color(0.65, 0.9, 1, 1)
+text = ""
+autowrap_mode = 3
+width = 800
+vertical_alignment = 0
