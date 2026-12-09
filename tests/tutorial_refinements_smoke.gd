@@ -13,7 +13,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func exercise_button(tutorial: SynthTutorial, step: int, name: String, finger: Node3D) -> void:
-	tutorial.go_to_step(step)
+	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, step))
 	await process_frame
 	var button := tutorial.get_node("content/" + name) as SynthButton
 	var motion := button.get_node("Motion") as ControlMotion
@@ -43,27 +43,28 @@ func _run() -> void:
 	var packed: PackedScene = load("res://scenes/modules/tutorial_screen.tscn")
 	var tutorial := packed.instantiate() as SynthTutorial
 	tutorial.instrument = instrument
-	tutorial.correct_pause = 0.4
 	root.add_child(tutorial)
 	await process_frame
 	await process_frame
+	# Unlock gating is tested separately; this suite exercises module reappearance.
+	tutorial._unlocked_modules = {"BaseFrequency": true, "LowPassFilter": true, "Envelope": true}
 	check(instrument.find_children("TutorialPinchHint", "", true, false).is_empty(), "Floating pinch labels remain")
-	tutorial.go_to_step(4)
+	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 4))
 	check(instrument.patch.filter_enabled, "Filter must be on when it first appears")
 	instrument.set_parameter(&"filter_enabled", false)
-	tutorial.go_to_step(5)
+	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 5))
 	check(not instrument.patch.filter_enabled, "Learner switch changes should persist while a module stays visible")
-	tutorial.go_to_step(0)
-	tutorial.go_to_step(4)
+	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 0))
+	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 4))
 	check(instrument.patch.filter_enabled, "Filter must be on when it reappears")
-	tutorial.go_to_step(6)
+	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 6))
 	check(instrument.patch.envelope_enabled, "Envelope must be on when it appears")
 	instrument.set_parameter(&"envelope_enabled", false)
-	tutorial.go_to_step(0)
-	tutorial.go_to_step(6)
+	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 0))
+	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 6))
 	check(instrument.patch.envelope_enabled, "Envelope must be on when it reappears")
-	tutorial.go_to_step(0)
-	tutorial.go_to_step(7)
+	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 0))
+	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 7))
 	check(not instrument.patch.filter_enabled and instrument.patch.envelope_enabled, "Pluck's explicit filter-OFF instruction must override module defaults")
 	check(tutorial.body_label.font_size >= 36 and tutorial.body_label.pixel_size >= 0.00022, "Tutorial body text was not enlarged")
 	check(is_equal_approx(tutorial.get_node("Display").position.z, 0.11095), "Text is not close to the glass")
@@ -72,7 +73,7 @@ func _run() -> void:
 		check(is_equal_approx(label.global_position.z, tutorial.body_label.global_position.z), name + " action label is floating away from the screen")
 		check(label.font_size >= 30, name + " action label was not enlarged")
 	for index in [2, 5, 7, 8, 9, 10]:
-		tutorial.go_to_step(index)
+		tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, index))
 		var question := tutorial.body_label.text
 		var title := tutorial.title_label.text
 		tutorial.perform_action(1)
@@ -88,10 +89,10 @@ func _run() -> void:
 	root.add_child(finger)
 	for name in ["ButtonLeft", "ButtonHint", "ButtonListen"]:
 		await exercise_button(tutorial, 0, name, finger)
-		check(tutorial.step_index == 0 and not tutorial.showing_hint and tutorial.get_node_or_null("ReferenceSynth") == null, "Unassigned button performed an action: " + name)
+		check(tutorial.step_index == SynthTutorialTestHelpers.lesson_index(tutorial, 0) and not tutorial.showing_hint and tutorial.get_node_or_null("ReferenceSynth") == null, "Unassigned button performed an action: " + name)
 		check(tutorial.get_node("content/" + name + "/TouchArea").collision_layer == 1048576, "Unassigned button is not touchable: " + name)
 	await exercise_button(tutorial, 11, "ButtonRight", finger)
-	check(tutorial.step_index == 11, "Unassigned final button advanced beyond completion")
+	check(tutorial.step_index == SynthTutorialTestHelpers.lesson_index(tutorial, 11), "Unassigned final button advanced beyond completion")
 	await exercise_button(tutorial, 1, "ButtonLeft", finger)
 	await exercise_button(tutorial, 0, "ButtonRight", finger)
 	await exercise_button(tutorial, 2, "ButtonHint", finger)

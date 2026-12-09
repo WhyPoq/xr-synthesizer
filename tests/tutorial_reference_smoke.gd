@@ -30,7 +30,7 @@ func _run() -> void:
 	await process_frame
 	check(tutorial.get_node_or_null("ReferenceSynth") == null, "Reference synth should be idle until Listen")
 	for entry in [[2, "wave"], [5, "filter"], [7, "pluck"]]:
-		tutorial.go_to_step(entry[0])
+		tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, entry[0]))
 		learner.set_parameter(&"waveform", SynthPatch.Waveform.SQUARE)
 		learner.set_parameter(&"output_gain", 0.23)
 		var before := snapshot(learner)
@@ -55,12 +55,12 @@ func _run() -> void:
 		check(peak > 0.001, "Live reference synth produced no signal: " + entry[1])
 		learner.set_parameter(&"waveform", SynthPatch.Waveform.SINE)
 		check(reference.patch.waveform == expected.waveform, "Learner controls changed reference preset")
-		tutorial.go_to_step(0)
+		tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 0))
 		await process_frame
 		check(tutorial.get_node_or_null("ReferenceSynth") == null and not is_instance_valid(reference), "Step changes must stop and remove the reference synth")
 		learner.note_off(held)
 
-	tutorial.go_to_step(2)
+	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 2))
 	tutorial.listen()
 	var first := tutorial.get_node("ReferenceSynth") as SynthInstrument
 	await create_timer(0.08).timeout

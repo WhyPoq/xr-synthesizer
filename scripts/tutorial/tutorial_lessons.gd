@@ -7,28 +7,42 @@ const PLUCK_DECAY := 0.30
 const PLUCK_SUSTAIN := 0.20
 const PLUCK_RELEASE := 0.40
 const REFERENCE_QUESTIONS := ["wave", "filter", "pluck"]
+const LESSON_IDS := ["intro", "volume_wave", "wave_question", "base_frequency", "low_pass", "filter_question", "envelope", "pluck_question", "pad", "lead", "bass", "complete"]
 
 static func steps() -> Array[Dictionary]:
-	return [
-		{"title": "Learn to make sounds using synthesizer", "body": "Tweak synth settings and listen to the sound it produces", "stage": 0},
-		{"title": "Volume and wave shape", "body": "1. Pinch Volume slider to change loudness.\n2. Wave Shape is the base of the sound, try changing it, play on the keyboard and listen.\nScreen on the right shows the signal", "stage": 0},
-		{"title": "Guess wave", "body": "Listen, then choose the same wave as you hear.\nPlay first keyboard key to compare", "stage": 0, "question": "wave",
+	var lessons: Array[Dictionary] = [
+		{"title": "Learn to make sounds using synthesizer", "body": "", "stage": 0},
+		{"title": "Volume and wave shape", "body": "1. Pinch Volume slider to change loudness\n\n2. Wave Shape is the base of the sound\nTry changing it", "stage": 0},
+		{"title": "Guess the wave", "body": "Listen, then choose the same wave as you hear.\n\nPlay the first keyboard key to compare", "stage": 0, "question": "wave",
 		 "hint": "Choose triangle shape"},
 		{"title": "Base frequency", "body": "Base Frequency changes pitch.\nTry Low, Middle and High. Play the keys", "stage": 1},
-		{"title": "Low pass filter", "body": "The filter removes bright sounds.\nPinch its slider. Try it.\nListen as you play.", "stage": 2},
-		{"title": "Match the sound", "body": "Match the wave and filter.\nUse Middle. Try C4.\nWithin ±500 Hz is fine.", "stage": 2, "question": "filter",
-		 "hint": "Saw · Middle · Filter ON\nCutoff: 2,000 Hz (±500).\nEnvelope OFF."},
-		{"title": "Shape the loudness", "body": "Attack: rise. Decay: fall.\nSustain: hold. Release: fade.\nTry the envelope sliders.", "stage": 3},
-		{"title": "Make a pluck", "body": "Sine · Middle · Filter OFF\nRelease: 0.40 s. Try C4.\nMatch Attack, Decay and Sustain.", "stage": 3, "question": "pluck",
-		 "hint": "Sine · Middle · Filter OFF\nEnvelope ON · Attack 0.01 s\nDecay 0.30 s · Sustain 20%\nRelease 0.40 s."},
+		{"title": "Low pass filter", "body": "The filter removes bright sounds.\nPinch the slider to move it. Try it out", "stage": 2},
+		{"title": "Match the sound", "body": "Match the wave and filter.\nUse \"Middle\" base frequency\nWithin ±500 Hz is fine", "stage": 2, "question": "filter",
+		 "hint": "\n- Saw wave\n- Cutoff: 2,000 Hz (±500)"},
+		{"title": "Envelope", "body": "Envelope changes the volume over time\n\n- Attack: how fast volume increases\n- Decay: how fast volume falls off\n- Sustain: on what level volume stays\n- Release: how fast volume fades\n\nTry it out", "stage": 3},
+		{"title": "Make a pluck", "body": "Use these settings:\n- Sine wave\n- \"Middle\" Base Frequency\n- Turn off Filter (use switch)\n- Release: 0.40 s\nMatch Attack, Decay and Sustain of the sample", "stage": 3, "question": "pluck",
+		 "hint": "\n- Attack 0.01 s\n-Decay 0.30 s\n-Sustain 20%\n"},
 		{"title": "Try a soft pad", "body": "Hold a few keys.\nSaw · Filter ON: 3,000 Hz\nA 1 s · D 0.6 s\nS 70% · R 1.5 s", "stage": 3,
 		 "hint": "Middle · Filter + Envelope ON\nSaw · Cutoff 3,000 Hz\nAttack 1 s · Decay 0.6 s\nSustain 70% · Release 1.5 s"},
 		{"title": "Try a bright lead", "body": "Play a short tune.\nSquare · Filter ON: 6,000 Hz\nA 0.01 s · D 0.15 s\nS 65% · R 0.15 s", "stage": 3,
 		 "hint": "Middle · Filter + Envelope ON\nSquare · Cutoff 6,000 Hz\nAttack 0.01 s · Decay 0.15 s\nSustain 65% · Release 0.15 s"},
 		{"title": "Try a deep bass", "body": "Play a low rhythm.\nLow · Saw · Filter ON: 800 Hz\nA 0.01 s · D 0.2 s\nS 40% · R 0.1 s", "stage": 3,
 		 "hint": "Low · Filter + Envelope ON\nSaw · Cutoff 800 Hz\nAttack 0.01 s · Decay 0.2 s\nSustain 40% · Release 0.1 s"},
-		{"title": "Your synth. Your sound.", "body": "Tutorial complete!\nKeep playing. Make your own sound.", "stage": 3, "complete": true},
+		{"title": "Congrats", "body": "Tutorial complete!\nKeep playing. Make your own sound.", "stage": 3, "complete": true},
 	]
+	var expanded: Array[Dictionary] = []
+	var previous_stage := 0
+	var modules := {1: ["BaseFrequency", "Base Frequency"], 2: ["LowPassFilter", "Low Pass Filter"], 3: ["Envelope", "Envelope"]}
+	for i in lessons.size():
+		var lesson := lessons[i]
+		lesson["id"] = LESSON_IDS[i]
+		if int(lesson.stage) > previous_stage:
+			var module: Array = modules[int(lesson.stage)]
+			expanded.append({"id": "unlock_" + module[0], "title": "Unlock " + module[1],
+				"body": "Hold your hand in the Unlock square\nfor 2 seconds.", "stage": previous_stage, "unlock": module[0]})
+			previous_stage = int(lesson.stage)
+		expanded.append(lesson)
+	return expanded
 
 static func reference_patch(question: String) -> SynthPatch:
 	var patch := SynthPatch.new()

@@ -5,8 +5,8 @@ signal step_changed(index: int)
 signal answer_checked(correct: bool)
 
 @export var instrument: SynthInstrument
-@export var correct_pause: float = 1.1
 @export_range(0.1, 5.0) var reference_note_seconds: float = 1.0
+@export_range(0.1, 10.0) var answer_feedback_seconds: float = 2.0
 
 var step_index := 0
 var showing_hint := false
@@ -14,15 +14,20 @@ var transitioning := false
 var lessons: Array[Dictionary] = SynthTutorialLessons.steps()
 var _visited := {}
 var _completed_steps := {}
-var _generation := 0
+var _unlocked_modules := {}
+var _unlock_zone: SynthModuleUnlockZone
 var _reference_synth: SynthInstrument
 var _reference_note_id := -1
 var _reference_timer: Timer
+var _feedback_timer: Timer
 var _module_layers := {}
 var _buttons: Array[SynthButton] = []
 var _press_timers: Array[Timer] = []
 var _button_held := {}
 var _button_pulsing := {}
+var _hint_preferred_font_size := 32
+var _hint_preferred_y := 0.014
+var _body_preferred_font_size := 36
 
 @onready var title_label: Label3D = $Display/Title
 @onready var body_label: Label3D = $Display/Body
@@ -31,6 +36,9 @@ var _button_pulsing := {}
 @onready var progress_label: Label3D = $Display/Progress
 
 func _ready() -> void:
+	_hint_preferred_font_size = hint_label.font_size
+	_hint_preferred_y = hint_label.position.y
+	_body_preferred_font_size = body_label.font_size
 	_buttons.assign([$content/ButtonLeft, $content/ButtonHint, $content/ButtonListen, $content/ButtonRight])
 	for i in _buttons.size():
 		var button := _buttons[i]
@@ -48,6 +56,11 @@ func _ready() -> void:
 	_reference_timer.one_shot = true
 	_reference_timer.timeout.connect(_on_reference_timeout)
 	add_child(_reference_timer)
+	_feedback_timer = Timer.new()
+	_feedback_timer.name = "AnswerFeedbackTimer"
+	_feedback_timer.one_shot = true
+	_feedback_timer.timeout.connect(_clear_feedback)
+	add_child(_feedback_timer)
 	_begin.call_deferred()
 
 func _begin() -> void:
@@ -63,34 +76,38 @@ func _begin() -> void:
 
 func go_to_step(index: int) -> void:
 	if index < 0 or index >= lessons.size(): return
-	_generation += 1
+	_hide_unlock_zone()
 	step_index = index
 	showing_hint = false
 	transitioning = false
 	_stop_reference()
-	feedback_label.text = ""
+	_clear_feedback()
 	var lesson := lessons[step_index]
 	var stage: int = lesson.stage
 	if instrument:
-		if stage < 1: instrument.set_parameter(&"base_frequency", SynthPatch.BaseFrequency.MIDDLE)
-		if stage < 2: instrument.set_parameter(&"filter_enabled", false)
-		if stage < 3: instrument.set_parameter(&"envelope_enabled", false)
+		var base_active := stage >= 1 and _unlocked_modules.has("BaseFrequency")
+		var filter_active := stage >= 2 and _unlocked_modules.has("LowPassFilter")
+		var envelope_active := stage >= 3 and _unlocked_modules.has("Envelope")
+		if not base_active: instrument.set_parameter(&"base_frequency", SynthPatch.BaseFrequency.MIDDLE)
+		if not filter_active: instrument.set_parameter(&"filter_enabled", false)
+		if not envelope_active: instrument.set_parameter(&"envelope_enabled", false)
 		instrument.set_parameter(&"filter_envelope_enabled", false)
-		_set_module_enabled("BaseFrequency", stage >= 1)
-		_set_module_enabled("LowPassFilter", stage >= 2)
-		_set_module_enabled("Envelope", stage >= 3)
+		_set_module_enabled("BaseFrequency", base_active)
+		_set_module_enabled("LowPassFilter", filter_active)
+		_set_module_enabled("Envelope", envelope_active)
 		_set_module_enabled("FilterEnvelope", false)
 		if not _visited.has(index):
-			if index == 4:
+			if lesson.id == "low_pass":
 				instrument.set_parameter(&"filter_cutoff_hz", 5000.0)
 		# These settings are supplied by the pluck question, after module defaults.
-		if index == 7:
+		if lesson.get("question", "") == "pluck" and envelope_active:
 			instrument.set_parameter(&"waveform", SynthPatch.Waveform.SINE)
 			instrument.set_parameter(&"base_frequency", SynthPatch.BaseFrequency.MIDDLE)
 			instrument.set_parameter(&"filter_enabled", false)
 			instrument.set_parameter(&"envelope_enabled", true)
 			instrument.set_parameter(&"release_seconds", SynthTutorialLessons.PLUCK_RELEASE)
 	_visited[index] = true
+	if lesson.has("unlock") and not _unlocked_modules.has(lesson.unlock): _show_unlock_zone(lesson.unlock)
 	_refresh_display()
 	step_changed.emit(step_index)
 
@@ -101,7 +118,7 @@ func action_enabled(index: int) -> bool:
 		0: return step_index > 0
 		1: return lesson.has("hint")
 		2: return lesson.has("question") and instrument != null
-		3: return not lesson.get("complete", false)
+		3: return not lesson.get("complete", false) and (not lesson.has("unlock") or _unlocked_modules.has(lesson.unlock))
 	return false
 
 func perform_action(index: int) -> void:
@@ -120,6 +137,33 @@ func perform_action(index: int) -> void:
 
 func _needs_submission() -> bool:
 	return lessons[step_index].has("question") and not _completed_steps.has(step_index)
+
+func _show_unlock_zone(module_name: String) -> void:
+	if not instrument: return
+	var module := instrument.get_node_or_null(module_name) as Node3D
+	if module == null: return
+	_unlock_zone = SynthModuleUnlockZone.new()
+	_unlock_zone.name = "TutorialUnlock"
+	_unlock_zone.position = Vector3(-0.2, 0, 0.23)
+	var hand_script := load("res://scripts/controls/hand_interactor.gd")
+	for node in get_tree().root.find_children("*", "Area3D", true, false):
+		if node.get_script() == hand_script: _unlock_zone.hands.append(node)
+	_unlock_zone.unlocked.connect(_finish_module_unlock.bind(module_name, step_index))
+	module.add_child(_unlock_zone)
+
+func _hide_unlock_zone() -> void:
+	if is_instance_valid(_unlock_zone):
+		_unlock_zone.visible = false
+		_unlock_zone.set_physics_process(false)
+		_unlock_zone.queue_free()
+	_unlock_zone = null
+
+func _finish_module_unlock(module_name: String, unlock_step: int) -> void:
+	if step_index != unlock_step or lessons[step_index].get("unlock", "") != module_name: return
+	_unlocked_modules[module_name] = true
+	_completed_steps[step_index] = true
+	go_to_step(step_index + 1)
+	_show_feedback("Unlocked!", Color(0.5, 1.0, 0.65))
 
 func listen() -> void:
 	if not instrument or not lessons[step_index].has("question"): return
@@ -146,8 +190,7 @@ func listen() -> void:
 		_reference_synth.global_position = instrument.global_position
 	_reference_note_id = _reference_synth.note_on(60, 1.0, &"tutorial_reference")
 	_reference_timer.start(reference_note_seconds)
-	feedback_label.modulate = Color(0.55, 0.85, 1.0)
-	feedback_label.text = "Listen. Then try C4."
+	_show_feedback("Listen. Then try C4.", Color(0.55, 0.85, 1.0))
 
 func _on_reference_timeout() -> void:
 	if not is_instance_valid(_reference_synth): return
@@ -181,26 +224,68 @@ func submit() -> void:
 	if correct: _completed_steps[step_index] = true
 	answer_checked.emit(correct)
 	showing_hint = false
-	_refresh_display()
-	feedback_label.modulate = Color(0.5, 1.0, 0.65) if correct else Color(1.0, 0.72, 0.4)
-	feedback_label.text = "Correct!" if correct else "Not yet. Try again."
 	if correct:
-		transitioning = true
-		_refresh_actions()
-		_advance_after_correct(_generation)
+		go_to_step(step_index + 1)
+	else:
+		_refresh_display()
+	_show_feedback("Correct!" if correct else "Not yet. Try again.", Color(0.5, 1.0, 0.65) if correct else Color(1.0, 0.72, 0.4), true)
 
-func _advance_after_correct(generation: int) -> void:
-	await get_tree().create_timer(correct_pause).timeout
-	if generation == _generation and is_inside_tree(): go_to_step(step_index + 1)
+func _show_feedback(message: String, color: Color, temporary: bool = false) -> void:
+	_feedback_timer.stop()
+	feedback_label.modulate = color
+	feedback_label.text = _display_text(message)
+	feedback_label.show()
+	if temporary: _feedback_timer.start(answer_feedback_seconds)
+
+func _clear_feedback() -> void:
+	_feedback_timer.stop()
+	feedback_label.text = ""
+	feedback_label.hide()
 
 func _refresh_display() -> void:
 	var lesson := lessons[step_index]
-	title_label.text = lesson.title
-	body_label.text = lesson.body
+	title_label.text = _display_text(lesson.title)
+	body_label.text = _display_text(lesson.body)
+	body_label.font_size = _body_preferred_font_size
+	if lesson.has("unlock") and _unlocked_modules.has(lesson.unlock):
+		body_label.text = "Already unlocked.\nPress Next to continue."
 	hint_label.visible = showing_hint
-	hint_label.text = "Hint: " + lesson.hint if showing_hint else ""
-	progress_label.text = "All done" if lesson.get("complete", false) else "%d / 11" % (step_index + 1)
+	hint_label.text = _display_text("Hint: " + lesson.hint) if showing_hint else ""
+	if showing_hint: _fit_hint_to_screen()
+	progress_label.text = "All done" if lesson.get("complete", false) else "%d / %d" % [step_index + 1, lessons.size() - 1]
 	_refresh_actions()
+
+static func _display_text(source: String) -> String:
+	if source.is_empty(): return source
+	var lines := source.replace("\r\n", "\n").replace("\r", "\n").split("\n", true)
+	for i in lines.size():
+		# Label3D assigns no height to an empty shaped line. WORD JOINER has
+		# zero visible width, but supplies the font metrics for a blank row.
+		if lines[i].strip_edges().is_empty(): lines[i] += "\u2060"
+	return "\n".join(lines)
+
+func _fit_hint_to_screen() -> void:
+	# Preserve edited lesson wording and the preferred large font when it fits.
+	var body_font: Font = body_label.font if body_label.font else ThemeDB.fallback_font
+	var hint_font: Font = hint_label.font if hint_label.font else ThemeDB.fallback_font
+	var minimum_hint_height := (hint_font.get_multiline_string_size(hint_label.text, HORIZONTAL_ALIGNMENT_CENTER, hint_label.width, 20).y + hint_label.outline_size * 2) * hint_label.pixel_size
+	var available := 0.0
+	while true:
+		var body_height := body_font.get_multiline_string_size(body_label.text, HORIZONTAL_ALIGNMENT_CENTER, body_label.width, body_label.font_size).y * body_label.pixel_size
+		var height_below_origin := body_height
+		if body_label.vertical_alignment == VERTICAL_ALIGNMENT_CENTER: height_below_origin *= 0.5
+		elif body_label.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM: height_below_origin = 0.0
+		var needed_top := feedback_label.position.y + 0.009 + minimum_hint_height
+		hint_label.position.y = minf(maxf(_hint_preferred_y, needed_top), body_label.position.y - height_below_origin - 0.006)
+		available = hint_label.position.y - (feedback_label.position.y + 0.009)
+		if minimum_hint_height <= available or body_label.font_size <= 24: break
+		body_label.font_size -= 1
+	var size := _hint_preferred_font_size
+	while size > 20:
+		var height := (hint_font.get_multiline_string_size(hint_label.text, HORIZONTAL_ALIGNMENT_CENTER, hint_label.width, size).y + hint_label.outline_size * 2) * hint_label.pixel_size
+		if height <= available: break
+		size -= 1
+	hint_label.font_size = size
 
 func _refresh_actions() -> void:
 	var names := ["Back", "Hint", "Listen", "Submit" if _needs_submission() else "Next"]
@@ -250,7 +335,7 @@ func _set_module_enabled(module_name: String, enabled: bool) -> void:
 	content.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
 
 func _exit_tree() -> void:
-	_generation += 1
+	_hide_unlock_zone()
 	_stop_reference()
 
 func _notification(what: int) -> void:
