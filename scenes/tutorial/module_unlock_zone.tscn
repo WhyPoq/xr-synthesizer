@@ -1,0 +1,63 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/tutorial/module_unlock_zone.gd" id="1_381ud"]
+[ext_resource type="AudioStream" path="res://assets/audio/unlock_charge.wav" id="2_o8g1q"]
+[ext_resource type="AudioStream" path="res://assets/audio/unlock_complete.wav" id="3_shcbs"]
+
+[ext_resource type="ArrayMesh" path="res://assets/meshes/unlock_cube_edges.res" id="4_edges"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bsq3h"]
+resource_local_to_scene = true
+resource_name = "UnlockGlass"
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.8, 0.96, 1, 0.13)
+metallic_specular = 0.9
+roughness = 0.08
+clearcoat_enabled = true
+clearcoat = 0.8
+clearcoat_roughness = 0.08
+
+[sub_resource type="BoxMesh" id="BoxMesh_40wkh"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gb46t"]
+resource_local_to_scene = true
+resource_name = "UnlockEdgeHighlights"
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.8, 0.96, 1, 0.45)
+
+[node name="ModuleUnlockZone" type="Node3D" unique_id=1993945669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.21)
+script = ExtResource("1_381ud")
+
+[node name="Cube" type="Node3D" parent="." unique_id=1156567647]
+
+[node name="Glass" type="MeshInstance3D" parent="Cube" unique_id=800984771]
+transform = Transform3D(0.05, 0, 0, 0, 0.05, 0, 0, 0, 0.05, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_bsq3h")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_40wkh")
+
+[node name="GlassEdges" type="MeshInstance3D" parent="Cube" unique_id=1113130843]
+transform = Transform3D(0.05, 0, 0, 0, 0.05, 0, 0, 0, 0.05, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_gb46t")
+cast_shadow = 0
+mesh = ExtResource("4_edges")
+
+[node name="UnlockLabel" type="Label3D" parent="." unique_id=1849205820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+pixel_size = 0.0004
+text = "Unlock"
+font_size = 30
+outline_size = 4
+
+[node name="UnlockCharge" type="AudioStreamPlayer3D" parent="." unique_id=994800777]
+stream = ExtResource("2_o8g1q")
+volume_db = -80.0
+max_distance = 5.0
+
+[node name="UnlockComplete" type="AudioStreamPlayer3D" parent="." unique_id=945895637]
+stream = ExtResource("3_shcbs")
+volume_db = -13.0
+max_distance = 5.0

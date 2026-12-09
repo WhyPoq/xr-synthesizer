@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://d4juspbvwqjnk"]
+
+[ext_resource type="PackedScene" uid="uid://cn06171xu7da0" path="res://assets/synth_assets/keyboard/piano.glb" id="1_2jmqf"]
+
+[ext_resource type="Script" path="res://scripts/instruments/keyboard.gd" id="2_keyboard"]
+
+[node name="Keyboard" type="Node3D" unique_id=97534593]
+script = ExtResource("2_keyboard")
+
+[node name="content" type="Node3D" parent="."]
+
+[node name="Model" parent="content" unique_id=153876427 instance=ExtResource("1_2jmqf")]

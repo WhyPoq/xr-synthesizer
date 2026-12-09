@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/controls/hand_interactor.gd" id="1_hand"]
+[ext_resource type="Script" path="res://scripts/controls/finger_touch_detector.gd" id="2_touch"]
+
+[sub_resource type="SphereShape3D" id="FingerShape"]
+radius = 0.025
+
+[sub_resource type="CapsuleShape3D" id="TouchShape"]
+radius = 0.006
+height = 0.028
+
+[node name="HandInteractor" type="Area3D"]
+collision_layer = 0
+collision_mask = 524288
+monitorable = false
+script = ExtResource("1_hand")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("FingerShape")
+
+[node name="TouchDetector" type="Area3D" parent="."]
+collision_layer = 2097152
+collision_mask = 1048576
+script = ExtResource("2_touch")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchDetector"]
+position = Vector3(0, -0.008, 0)
+shape = SubResource("TouchShape")
+

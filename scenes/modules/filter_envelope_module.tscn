@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/modules/envelope_module.tscn" id="1_envelope"]
+
+[node name="FilterEnvelope" instance=ExtResource("1_envelope")]
+
+[node name="label_3d" parent="content/label_plate2"]
+text = "Filter Env"
+
+[node name="ParameterBinding" parent="content/Switch"]
+parameter = &"filter_envelope_enabled"
+
+[node name="ParameterBinding" parent="content/SliderSmall"]
+parameter = &"filter_attack_seconds"
+
+[node name="ParameterBinding" parent="content/SliderSmall2"]
+parameter = &"filter_decay_seconds"
+
+[node name="ParameterBinding" parent="content/SliderSmall3"]
+parameter = &"filter_sustain_level"
+
+[node name="ParameterBinding" parent="content/SliderSmall4"]
+parameter = &"filter_release_seconds"

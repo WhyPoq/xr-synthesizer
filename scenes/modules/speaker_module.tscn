@@ -1,0 +1,182 @@
+[gd_scene format=3 uid="uid://b03ocy6iayrx4"]
+
+[ext_resource type="PackedScene" uid="uid://cfgk74qi7tj8u" path="res://assets/synth_assets/details/speaker_cone.glb" id="1_bbp5n"]
+[ext_resource type="PackedScene" uid="uid://1s88ymu8wu11" path="res://assets/synth_assets/modules/speaker_module_base.glb" id="2_sbwtv"]
+[ext_resource type="PackedScene" uid="uid://b1g14wbr7yjjn" path="res://assets/synth_assets/details/panel_screw.glb" id="3_sbwtv"]
+[ext_resource type="Script" uid="uid://8honklycjdyc" path="res://scripts/synth/audio_output.gd" id="4_audio"]
+[ext_resource type="PackedScene" uid="uid://c76mvsgowjf8c" path="res://scenes/controls/push_button.tscn" id="5_button"]
+[ext_resource type="PackedScene" uid="uid://crlvb1msscoqo" path="res://scenes/controls/indicator_light.tscn" id="6_light"]
+[ext_resource type="Script" uid="uid://uegt0bhxx710" path="res://scripts/controls/midi_button.gd" id="7_midi"]
+
+[sub_resource type="BoxShape3D" id="MidiReleaseShape"]
+size = Vector3(0.048, 0.048, 0.048)
+
+[node name="Speaker" type="Node3D" unique_id=1524412269]
+
+[node name="content" type="Node3D" parent="." unique_id=1543609525]
+
+[node name="SpeakerCone" parent="content" unique_id=195120540 instance=ExtResource("1_bbp5n")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0011737049, 0.033775307, 0.15673405)
+
+[node name="AudioOutput" type="AudioStreamPlayer3D" parent="content" unique_id=834275206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0011737049, 0.033775307, 0.15673405)
+script = ExtResource("4_audio")
+
+[node name="TestMidi" parent="content" unique_id=2102519050 instance=ExtResource("5_button")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, -0.12, 0.16)
+
+[node name="Button" parent="content/TestMidi/push_button2/push_button" parent_id_path=PackedInt32Array(2102519050, 16830670, 1418013119) index="0" unique_id=2058204883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 3.489852e-05, 0.0041240454)
+
+[node name="TouchArea" parent="content/TestMidi" index="2" node_paths=PackedStringArray("release_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)
+release_area = NodePath("ReleaseArea")
+
+[node name="ReleaseArea" type="Area3D" parent="content/TestMidi/TouchArea" index="1" unique_id=677134920]
+collision_layer = 0
+collision_mask = 2097152
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="content/TestMidi/TouchArea/ReleaseArea" unique_id=643524373]
+shape = SubResource("MidiReleaseShape")
+
+[node name="Playback" type="Node" parent="content/TestMidi" unique_id=1672417175]
+script = ExtResource("7_midi")
+midi_file = "res://resources/midi/test.mid"
+
+[node name="TestMidi2" parent="content" unique_id=1185921239 instance=ExtResource("5_button")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0.1187436, -0.12, 0.16)
+
+[node name="Button" parent="content/TestMidi2/push_button2/push_button" parent_id_path=PackedInt32Array(1185921239, 16830670, 1418013119) index="0" unique_id=2058204883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 3.489852e-05, 0.0041240454)
+
+[node name="TouchArea" parent="content/TestMidi2" index="2" node_paths=PackedStringArray("release_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)
+release_area = NodePath("ReleaseArea")
+
+[node name="ReleaseArea" type="Area3D" parent="content/TestMidi2/TouchArea" index="1" unique_id=474717675]
+collision_layer = 0
+collision_mask = 2097152
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="content/TestMidi2/TouchArea/ReleaseArea" unique_id=472784130]
+shape = SubResource("MidiReleaseShape")
+
+[node name="Playback" type="Node" parent="content/TestMidi2" unique_id=1951322237]
+script = ExtResource("7_midi")
+midi_file = "res://resources/midi/midi1.mid"
+
+[node name="TestMidi3" parent="content" unique_id=946375809 instance=ExtResource("5_button")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0.24087895, -0.12, 0.16)
+
+[node name="Button" parent="content/TestMidi3/push_button2/push_button" parent_id_path=PackedInt32Array(946375809, 16830670, 1418013119) index="0" unique_id=2058204883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 3.489852e-05, 0.0041240454)
+
+[node name="TouchArea" parent="content/TestMidi3" index="2" node_paths=PackedStringArray("release_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)
+release_area = NodePath("ReleaseArea")
+
+[node name="ReleaseArea" type="Area3D" parent="content/TestMidi3/TouchArea" index="1" unique_id=1676087803]
+collision_layer = 0
+collision_mask = 2097152
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="content/TestMidi3/TouchArea/ReleaseArea" unique_id=99259090]
+shape = SubResource("MidiReleaseShape")
+
+[node name="Playback" type="Node" parent="content/TestMidi3" unique_id=1103363091]
+script = ExtResource("7_midi")
+midi_file = "res://resources/midi/midi1_2.mid"
+
+[node name="TestMidi4" parent="content" unique_id=292715692 instance=ExtResource("5_button")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0.358137, -0.12, 0.16)
+
+[node name="Button" parent="content/TestMidi4/push_button2/push_button" parent_id_path=PackedInt32Array(292715692, 16830670, 1418013119) index="0" unique_id=2058204883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 3.489852e-05, 0.0041240454)
+
+[node name="TouchArea" parent="content/TestMidi4" index="2" node_paths=PackedStringArray("release_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)
+release_area = NodePath("ReleaseArea")
+
+[node name="ReleaseArea" type="Area3D" parent="content/TestMidi4/TouchArea" index="1" unique_id=1946584972]
+collision_layer = 0
+collision_mask = 2097152
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="content/TestMidi4/TouchArea/ReleaseArea" unique_id=1732600975]
+shape = SubResource("MidiReleaseShape")
+
+[node name="Playback" type="Node" parent="content/TestMidi4" unique_id=1967467968]
+script = ExtResource("7_midi")
+midi_file = "res://resources/midi/midi2.mid"
+
+[node name="TestMidi5" parent="content" unique_id=1129445846 instance=ExtResource("5_button")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0.49509752, -0.12, 0.16)
+
+[node name="Button" parent="content/TestMidi5/push_button2/push_button" parent_id_path=PackedInt32Array(1129445846, 16830670, 1418013119) index="0" unique_id=2058204883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 3.489852e-05, 0.0041240454)
+
+[node name="TouchArea" parent="content/TestMidi5" index="2" node_paths=PackedStringArray("release_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)
+release_area = NodePath("ReleaseArea")
+
+[node name="ReleaseArea" type="Area3D" parent="content/TestMidi5/TouchArea" index="1" unique_id=617619155]
+collision_layer = 0
+collision_mask = 2097152
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="content/TestMidi5/TouchArea/ReleaseArea" unique_id=113969868]
+shape = SubResource("MidiReleaseShape")
+
+[node name="Playback" type="Node" parent="content/TestMidi5" unique_id=215689871]
+script = ExtResource("7_midi")
+midi_file = "res://resources/midi/midi3.mid"
+
+[node name="MidiLight" parent="content" unique_id=461612107 instance=ExtResource("6_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, -0.12, 0.16)
+
+[node name="MidiLabel" type="Label3D" parent="content" unique_id=584653545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.079, 0.17)
+pixel_size = 0.001
+text = "Test MIDI
+Play / Stop"
+font_size = 20
+outline_size = 2
+
+[node name="base" parent="." unique_id=778554671 instance=ExtResource("2_sbwtv")]
+
+[node name="panel_screw" parent="base" unique_id=290939195 instance=ExtResource("3_sbwtv")]
+transform = Transform3D(0.615, 0, 0, 0, 0.615, 0, 0, 0, 0.615, 0.05715252, 0.10471302, 0.17001902)
+
+[node name="panel_screw2" parent="base" unique_id=125414925 instance=ExtResource("3_sbwtv")]
+transform = Transform3D(0.23435828, 0.5685958, 0, -0.5685958, 0.23435828, 0, 0, 0, 0.615, -0.05759281, 0.10553211, 0.17001902)
+
+[node name="panel_screw3" parent="base" unique_id=406412833 instance=ExtResource("3_sbwtv")]
+transform = Transform3D(-0.61216867, 0.05894519, 0, -0.05894519, -0.61216867, 0, 0, 0, 0.615, -0.058584172, -0.03598742, 0.17001902)
+
+[node name="panel_screw5" parent="base" unique_id=821587901 instance=ExtResource("3_sbwtv")]
+transform = Transform3D(0.49373275, 0.3666783, 0, -0.3666783, 0.49373275, 0, 0, 0, 0.615, -0.10850801, -0.17042023, 0.1483154)
+
+[node name="panel_screw6" parent="base" unique_id=2063403741 instance=ExtResource("3_sbwtv")]
+transform = Transform3D(-0.11207482, 0.60470176, 0, -0.60470176, -0.11207482, 0, 0, 0, 0.615, 0.10683552, -0.17042023, 0.1483154)
+
+[node name="panel_screw7" parent="base" unique_id=461084933 instance=ExtResource("3_sbwtv")]
+transform = Transform3D(-0.4826374, -0.38116413, 0, 0.38116413, -0.4826374, 0, 0, 0, 0.615, 0.10683552, 0.16872802, 0.1483154)
+
+[node name="panel_screw8" parent="base" unique_id=1287844377 instance=ExtResource("3_sbwtv")]
+transform = Transform3D(-0.085591435, -0.6090148, 0, 0.6090148, -0.085591435, 0, 0, 0, 0.615, -0.105067395, 0.16872802, 0.1483154)
+
+[node name="panel_screw4" parent="base" unique_id=1787351247 instance=ExtResource("3_sbwtv")]
+transform = Transform3D(0.35887784, -0.49943137, 0, 0.49943137, 0.35887784, 0, 0, 0, 0.615, 0.056888234, -0.03598742, 0.17001902)
+
+[connection signal="active_changed" from="content/TestMidi" to="content/MidiLight" method="set_active"]
+[connection signal="active_changed" from="content/TestMidi2" to="content/MidiLight" method="set_active"]
+[connection signal="active_changed" from="content/TestMidi3" to="content/MidiLight" method="set_active"]
+[connection signal="active_changed" from="content/TestMidi4" to="content/MidiLight" method="set_active"]
+[connection signal="active_changed" from="content/TestMidi5" to="content/MidiLight" method="set_active"]
+
+[editable path="content/TestMidi"]
+[editable path="content/TestMidi/push_button2"]
+[editable path="content/TestMidi2"]
+[editable path="content/TestMidi2/push_button2"]
+[editable path="content/TestMidi3"]
+[editable path="content/TestMidi3/push_button2"]
+[editable path="content/TestMidi4"]
+[editable path="content/TestMidi4/push_button2"]
+[editable path="content/TestMidi5"]
+[editable path="content/TestMidi5/push_button2"]
