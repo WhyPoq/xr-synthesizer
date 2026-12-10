@@ -1,5 +1,62 @@
 # XR Synthesizer
 
+## Control sounds (WAV only)
+
+Copy your `.wav` files into `assets/audio/`. In Godot, select each file, disable
+looping in the Import dock, and click Reimport. Open
+`resources/audio/control_sounds.tres` and assign the WAV files in the Inspector:
+
+| Property | Used for |
+| --- | --- |
+| Button Press | All push/plastic buttons, including tutorial and Play/Stop |
+| Switch Toggle | Toggle switches, in either direction |
+| Slider Move | Large and small sliders while dragging |
+| Key Press | Optional mechanical keyboard press click |
+| Key Release | Optional mechanical keyboard release click |
+
+Empty slots are silent. The resource also has volume settings for each control
+type. Slider sounds are limited to one every 65 ms and ignore tiny movements.
+Only user interactions play these sounds; setting parameters from code is silent.
+Keyboard clicks are separate from the notes played by the synthesizer.
+
+For unlock sounds, open `scenes/tutorial/module_unlock_zone.tscn` and set:
+
+- **UnlockCharge > Stream**: your charging WAV. Enable **Forward** looping in
+  that WAV's Import settings and Reimport. Code raises its pitch from 0.85 to
+  1.15 as the hold progresses and fades its volume in/out.
+- **UnlockComplete > Stream**: your completion WAV, with looping disabled.
+  Adjust this player's **Volume dB** to set completion loudness.
+
+Set these on the reusable unlock scene to apply them to all module unlocks.
+Use separate files for looping charge audio and one-shot control/completion sounds.
+
+## Precise slider adjustment
+
+While pinching a slider, pull your hand away from its rail to slow adjustment.
+Move closer again for normal speed. Distance changes do not move the value by
+themselves. Each slider exposes **Precision Distance** (extra distance in metres
+that halves speed) and **Minimum Drag Speed** (default 10% of normal speed).
+
+## Step MIDI playback
+
+`scenes/modules/play_panel.tscn` uses `play_panel_base.glb` and provides Play and
+Stop buttons above the speaker. Play starts the current tutorial step's MIDI
+through the current synth settings. Further Play presses are ignored until the
+music stops or finishes. Stop releases MIDI notes while preserving
+keyboard notes. Changing steps stops playback.
+
+To assign MIDI, open `resources/midi/tutorial_step_midi.tres` in Godot's Inspector
+and edit **Midi By Step**. Each key is a stable lesson ID from
+`scripts/tutorial/tutorial_lessons.gd`; each value is a `res://` path to a `.mid`
+or `.midi` file. For example, `"bass": "res://resources/midi/midi3.mid"`.
+Empty or missing paths reuse the nearest earlier step's MIDI, including during
+unlock steps. **Default Midi File** supplies music before the first assignment.
+The panel stays available throughout the tutorial. The assignments are starting
+defaults you can replace.
+
+The panel's **Step Midi** property selects this resource; **Instrument** and
+**Tutorial** are wired in `scenes/synthesizer.tscn`.
+
 Name: Konstantin Skliar
 
 Student Number: D23125128

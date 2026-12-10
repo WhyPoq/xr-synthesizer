@@ -28,6 +28,7 @@ func _press() -> void:
 		return
 	pressed = true
 	motion.set_active(true)
+	SynthControlFeedback.attach(self).click(&"key_press")
 	key_pressed.emit()
 
 
@@ -36,4 +37,5 @@ func _release() -> void:
 		return
 	pressed = false
 	motion.set_active(false)
+	SynthControlFeedback.attach(self).click(&"key_release")
 	key_released.emit()

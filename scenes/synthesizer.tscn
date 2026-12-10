@@ -25,6 +25,7 @@
 [ext_resource type="Script" uid="uid://dumso5tmv8x6a" path="res://scripts/synth/synth_instrument.gd" id="19_instrument"]
 [ext_resource type="PackedScene" path="res://scenes/interaction/hand_interactor.tscn" id="20_hand_interactor"]
 [ext_resource type="Resource" path="res://resources/presets/default.tres" id="21_patch"]
+[ext_resource type="PackedScene" uid="uid://c5h5o47to5nmr" path="res://scenes/modules/play_panel.tscn" id="22_play_panel"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_7y7d2"]
 panorama = ExtResource("1_fjjnq")
@@ -204,7 +205,7 @@ light_color = Color(0.9999998, 0.96297055, 0.9031765, 1)
 light_energy = 2.0
 
 [node name="TutorialScreen" parent="content" unique_id=633420275 node_paths=PackedStringArray("instrument") instance=ExtResource("2_65mes")]
-transform = Transform3D(1.1109859, 0, 1.0078245, 0, 1.5, 0, -1.0078245, 0, 1.1109859, -0.67957795, 0, 0.2891882)
+transform = Transform3D(1.0294124, 0, 1.0910133, 0, 1.5, 0, -1.0910133, 0, 1.0294124, -0.63490677, 0, 0.24866503)
 instrument = NodePath("../Synth")
 
 [node name="Synth" type="Node3D" parent="content" unique_id=70794089 node_paths=PackedStringArray("audio_output")]
@@ -234,6 +235,11 @@ transform = Transform3D(0.9961947, 0, -0.08715574, 0, 1, 0, 0.08715574, 0, 0.996
 
 [node name="Speaker" parent="content/Synth" unique_id=1524412269 instance=ExtResource("3_7y7d2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6439603, 0.03717336, 0.0015273988)
+
+[node name="PlayPanel" parent="content/Synth" unique_id=565741454 node_paths=PackedStringArray("instrument", "tutorial") instance=ExtResource("22_play_panel")]
+transform = Transform3D(0.13295586, 0.20509252, 0.96967006, 0.040177934, 0.9764363, -0.21203268, -0.99030733, 0.067150325, 0.12158275, -0.70111793, -0.19643083, 0.59324986)
+instrument = NodePath("..")
+tutorial = NodePath("../../TutorialScreen")
 
 [node name="Keyboard" parent="content/Synth" unique_id=97534593 instance=ExtResource("5_fjjnq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16417474, -0.26935378, 0.31345913)

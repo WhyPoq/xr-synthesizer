@@ -66,7 +66,7 @@ func _run() -> void:
 	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 0))
 	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 7))
 	check(not instrument.patch.filter_enabled and instrument.patch.envelope_enabled, "Pluck's explicit filter-OFF instruction must override module defaults")
-	check(tutorial.body_label.font_size >= 36 and tutorial.body_label.pixel_size >= 0.00022, "Tutorial body text was not enlarged")
+	check(tutorial.body_label.font_size >= 32 and tutorial.body_label.pixel_size >= 0.00022, "Pluck body must stay readable with hint space reserved")
 	check(is_equal_approx(tutorial.get_node("Display").position.z, 0.11095), "Text is not close to the glass")
 	for name in ["ButtonLeft", "ButtonHint", "ButtonListen", "ButtonRight"]:
 		var label: Label3D = tutorial.get_node("content/" + name + "/ActionLabel")

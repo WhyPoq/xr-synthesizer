@@ -29,7 +29,9 @@ var _press_timers: Array[Timer] = []
 var _button_held := {}
 var _button_pulsing := {}
 var _hint_preferred_font_size := 32
-var _hint_preferred_y := 0.014
+const CONTENT_TOP := 0.069
+const CONTENT_BOTTOM := -0.032
+const CONTENT_GAP := 0.005
 var _body_preferred_font_size := 36
 
 @onready var title_label: Label3D = $Display/Title
@@ -40,7 +42,6 @@ var _body_preferred_font_size := 36
 
 func _ready() -> void:
 	_hint_preferred_font_size = hint_label.font_size
-	_hint_preferred_y = hint_label.position.y
 	_body_preferred_font_size = body_label.font_size
 	_buttons.assign([$content/ButtonLeft, $content/ButtonHint, $content/ButtonListen, $content/ButtonRight])
 	for i in _buttons.size():
@@ -108,7 +109,6 @@ func go_to_step(index: int) -> void:
 		# These settings are supplied by the pluck question, after module defaults.
 		if lesson.get("question", "") == "pluck" and envelope_active:
 			instrument.set_parameter(&"waveform", SynthPatch.Waveform.SINE)
-			instrument.set_parameter(&"base_frequency", SynthPatch.BaseFrequency.MIDDLE)
 			instrument.set_parameter(&"filter_enabled", false)
 			instrument.set_parameter(&"envelope_enabled", true)
 			instrument.set_parameter(&"release_seconds", SynthTutorialLessons.PLUCK_RELEASE)
@@ -270,8 +270,8 @@ func _refresh_display() -> void:
 	if lesson.has("unlock") and _unlocked_modules.has(lesson.unlock):
 		body_label.text = "Unlocked.\nPress Next to continue."
 	hint_label.visible = showing_hint
-	hint_label.text = _display_text("Hint: " + lesson.hint) if showing_hint else ""
-	if showing_hint: _fit_hint_to_screen()
+	hint_label.text = _display_text("Hint:\n" + str(lesson.hint).strip_edges()) if lesson.has("hint") else ""
+	_layout_display()
 	progress_label.text = "All done" if lesson.get("complete", false) else "%d / %d" % [step_index + 1, lessons.size() - 1]
 	_refresh_actions()
 
@@ -284,28 +284,39 @@ static func _display_text(source: String) -> String:
 		if lines[i].strip_edges().is_empty(): lines[i] += "\u2060"
 	return "\n".join(lines)
 
-func _fit_hint_to_screen() -> void:
-	# Preserve edited lesson wording and the preferred large font when it fits.
-	var body_font: Font = body_label.font if body_label.font else ThemeDB.fallback_font
-	var hint_font: Font = hint_label.font if hint_label.font else ThemeDB.fallback_font
-	var minimum_hint_height := (hint_font.get_multiline_string_size(hint_label.text, HORIZONTAL_ALIGNMENT_CENTER, hint_label.width, 20).y + hint_label.outline_size * 2) * hint_label.pixel_size
-	var available := 0.0
-	while true:
-		var body_height := body_font.get_multiline_string_size(body_label.text, HORIZONTAL_ALIGNMENT_CENTER, body_label.width, body_label.font_size).y * body_label.pixel_size
-		var height_below_origin := body_height
-		if body_label.vertical_alignment == VERTICAL_ALIGNMENT_CENTER: height_below_origin *= 0.5
-		elif body_label.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM: height_below_origin = 0.0
-		var needed_top := feedback_label.position.y + 0.009 + minimum_hint_height
-		hint_label.position.y = minf(maxf(_hint_preferred_y, needed_top), body_label.position.y - height_below_origin - 0.006)
-		available = hint_label.position.y - (feedback_label.position.y + 0.009)
-		if minimum_hint_height <= available or body_label.font_size <= 24: break
-		body_label.font_size -= 1
-	var size := _hint_preferred_font_size
-	while size > 20:
-		var height := (hint_font.get_multiline_string_size(hint_label.text, HORIZONTAL_ALIGNMENT_CENTER, hint_label.width, size).y + hint_label.outline_size * 2) * hint_label.pixel_size
-		if height <= available: break
-		size -= 1
-	hint_label.font_size = size
+func _text_height(label: Label3D) -> float:
+	if label.text.is_empty(): return 0.0
+	var font: Font = label.font if label.font else ThemeDB.fallback_font
+	return (font.get_multiline_string_size(label.text, label.horizontal_alignment, label.width, label.font_size).y + label.outline_size * 2) * label.pixel_size
+
+func _layout_display() -> void:
+	# Reserve hint space even when closed. Toggling Hint only changes visibility,
+	# never the body font, position, or wrapping.
+	title_label.position = Vector3(0, 0.095, 0)
+	title_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	title_label.font_size = 42
+	while _text_height(title_label) > 0.022 and title_label.font_size > 28:
+		title_label.font_size -= 1
+	progress_label.position.y = 0.103
+	body_label.position = Vector3(-0.086, CONTENT_TOP, 0)
+	body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	body_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	hint_label.position = Vector3(-0.086, CONTENT_BOTTOM, 0)
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	body_label.font_size = _body_preferred_font_size
+	hint_label.font_size = _hint_preferred_font_size
+	var available := CONTENT_TOP - CONTENT_BOTTOM
+	var gap := CONTENT_GAP if not hint_label.text.is_empty() else 0.0
+	while _text_height(body_label) + _text_height(hint_label) + gap > available:
+		if body_label.font_size > 24:
+			body_label.font_size -= 1
+		elif hint_label.font_size > 28:
+			hint_label.font_size -= 1
+		else:
+			# Accommodate unusually long custom lessons without overlapping.
+			if body_label.font_size <= 16: break
+			body_label.font_size -= 1
 
 func _refresh_actions() -> void:
 	var names := ["Back", "Hint", "Listen", "Submit" if _needs_submission() else "Next"]
