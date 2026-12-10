@@ -11,7 +11,7 @@ extends Resource
 @export_group("Volume")
 @export_range(-80.0, 0.0) var button_volume_db: float = -17.0
 @export_range(-80.0, 0.0) var switch_volume_db: float = -17.0
-@export_range(-80.0, 0.0) var slider_volume_db: float = -23.0
+@export_range(-80.0, 0.0) var slider_volume_db: float = -12.0
 @export_range(-80.0, 0.0) var key_volume_db: float = -23.0
 
 func sound_for(kind: StringName) -> AudioStreamWAV:

@@ -130,14 +130,16 @@ func _run() -> void:
 	var slider_sound := slider.get_node("ControlSound") as SynthControlFeedback
 	check(slider_sound.play_count == 1, "Slider movement must sound")
 	slider.set_value(0.3, true)
-	check(slider_sound.play_count == 1, "Rapid slider updates must be throttled")
-	# Advance the monotonic cooldown explicitly; headless SceneTree delta can
-	# advance faster than wall time during the first frames.
-	slider_sound._last_slide_ms -= 80
-	slider.set_value(0.201, true)
-	check(slider_sound.play_count == 1, "Tiny slider jitter must be silent")
+	check(slider_sound.play_count == 1 and slider_sound.playing, "Movement must sustain one loop without restarting")
+	check(slider_sound.stream is AudioStreamWAV and slider_sound.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "Slider must loop its assigned WAV")
+	slider.set_value(0.30001, true)
+	check(slider_sound.play_count == 1, "Tiny slider jitter must not restart the loop")
+	slider_sound._process(0.08)
+	check(not slider_sound.playing, "Slider loop stops when movement updates cease")
 	slider.set_value(0.5, true)
-	check(slider_sound.play_count == 2, "Continued slider movement must sound after cooldown")
+	check(slider_sound.play_count == 2, "Movement restarts the loop after a pause")
+	slider.grab_area.released.emit()
+	check(not slider_sound.playing, "Releasing the slider stops the WAV immediately")
 	slider.free()
 	for kind in [&"button", &"switch", &"slider", &"key_press", &"key_release"]:
 		var sample := SynthControlFeedback.sound_for(kind)

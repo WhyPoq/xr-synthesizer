@@ -136,7 +136,7 @@ func _update_visual() -> void:
 	var edges := _edge_color
 	edges.a = minf(edges.a + progress * 0.3, 1.0)
 	_edge_material.albedo_color = edges
-	_sound_target = lerpf(0.04, 0.20, progress) if _holding_hand != null and not _completed else 0.0
+	_sound_target = lerpf(0.16, 0.80, progress) if _holding_hand != null and not _completed else 0.0
 	if _sound_target > 0.0 and not _sound.playing: _sound.play()
 	set_process(_sound_target > 0.0 or _sound_gain > 0.0)
 

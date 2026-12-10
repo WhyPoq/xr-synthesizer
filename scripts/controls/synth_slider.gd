@@ -28,6 +28,8 @@ var value: float = 0.5
 
 func _ready() -> void:
 	set_value(value)
+	grab_area.released.connect(_stop_slide_sound)
+	visibility_changed.connect(_on_visibility_changed)
 
 
 func set_value(new_value: float, emit_change: bool = false) -> void:
@@ -51,6 +53,7 @@ func _on_grabbed(world_position: Vector3) -> void:
 
 
 func _on_dragged(world_position: Vector3) -> void:
+	var previous := value
 	var local_y := to_local(world_position).y
 	var extra_distance := maxf(0.0, _distance_from_rail(world_position) - _grab_distance)
 	var speed := maxf(minimum_drag_speed, 1.0 / (1.0 + pow(extra_distance / precision_distance, 2.0)))
@@ -63,6 +66,21 @@ func _on_dragged(world_position: Vector3) -> void:
 	if logarithmic:
 		next = minimum * pow(maximum / minimum, fraction)
 	set_value(next, true)
+	if is_equal_approx(previous, value):
+		_stop_slide_sound()
+
+
+func _stop_slide_sound() -> void:
+	var sound := get_node_or_null("ControlSound") as SynthControlFeedback
+	if sound: sound.stop_slide()
+
+
+func _on_visibility_changed() -> void:
+	if not is_visible_in_tree(): _stop_slide_sound()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT: _stop_slide_sound()
 
 
 func _distance_from_rail(world_position: Vector3) -> float:

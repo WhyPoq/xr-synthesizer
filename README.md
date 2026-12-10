@@ -2,8 +2,9 @@
 
 ## Control sounds (WAV only)
 
-Copy your `.wav` files into `assets/audio/`. In Godot, select each file, disable
-looping in the Import dock, and click Reimport. Open
+Copy your `.wav` files into `assets/audio/`. Disable looping for button, switch
+and keyboard clicks in the Import dock, then click Reimport. For the slider WAV,
+enable Normalize and Forward looping, then Reimport. Open
 `resources/audio/control_sounds.tres` and assign the WAV files in the Inspector:
 
 | Property | Used for |
@@ -15,7 +16,10 @@ looping in the Import dock, and click Reimport. Open
 | Key Release | Optional mechanical keyboard release click |
 
 Empty slots are silent. The resource also has volume settings for each control
-type. Slider sounds are limited to one every 65 ms and ignore tiny movements.
+type. The slider WAV loops continuously while moving, without repeated restarts.
+It stops immediately on release, stationary drag updates, hiding or focus loss;
+an idle timeout of 60 ms stops it when movement updates cease. Slider Volume Db
+defaults to -12 dB after normalization and can be adjusted in this resource.
 Only user interactions play these sounds; setting parameters from code is silent.
 Keyboard clicks are separate from the notes played by the synthesizer.
 
