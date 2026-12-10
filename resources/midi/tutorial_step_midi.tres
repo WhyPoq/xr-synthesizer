@@ -11,7 +11,7 @@ midi_by_step = Dictionary[String, String]({
 "complete": "",
 "envelope": "res://resources/midi/midi3.mid",
 "filter_question": "",
-"intro": "res://resources/midi/final_bass_test.mid",
+"intro": "res://resources/midi/midi1_2.mid",
 "lead": "res://resources/midi/final_pluck_test.mid",
 "low_pass": "res://resources/midi/midi2.mid",
 "pad": "res://resources/midi/final_chords_test.mid",

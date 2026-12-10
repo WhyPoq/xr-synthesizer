@@ -32,6 +32,7 @@ func _run() -> void:
 		if not node is SynthSlider:
 			continue
 		var slider := node as SynthSlider
+		if slider.has_node("MusicVolumeBinding"): continue
 		count += 1
 		var parameter: StringName = slider.get_node("ParameterBinding").parameter
 		assert(slider.grab_area.global_position.is_equal_approx(slider.handle.global_position))
@@ -44,30 +45,30 @@ func _run() -> void:
 		var middle := lerpf(slider.minimum, slider.maximum, 0.3)
 		instrument.set_parameter(parameter, middle)
 		assert(is_equal_approx(slider.value, middle))
-	assert(count == 10)
+	assert(count == 9)
 	var volume := instrument.get_node("Volume/content/SliderLarge") as SynthSlider
 	var mirror := load("res://scenes/controls/slider_large.tscn").instantiate() as SynthSlider
-	var binding := SynthParameterBinding.new()
-	binding.parameter = &"output_gain"
+	var binding := preload("res://scripts/synth/music_volume_binding.gd").new()
 	mirror.add_child(binding)
 	instrument.add_child(mirror)
 	var volume_events: Array = []
-	instrument.watch_parameter(&"output_gain", func(value): volume_events.append(value))
+	var music_volume = preload("res://scripts/synth/music_volume.gd")
+	music_volume.watch_volume(func(value): volume_events.append(value))
 	var before := changes
 	mirror.set_value(0.25, true)
-	assert(changes == before + 1)
+	assert(changes == before)
 	assert(is_equal_approx(volume.value, 0.25))
 	assert(volume.label.text == "25 %")
 	instrument.set_parameter(&"filter_cutoff_hz", 440.0)
 	assert(volume_events.size() == 2) # Initial value plus the volume edit only.
-	instrument.set_parameter(&"output_gain", 9.0)
-	assert(instrument.patch.output_gain == 1.0)
+	music_volume.set_volume(9.0)
+	assert(music_volume.get_volume() == 1.0)
 	assert(mirror.value == 1.0)
-	instrument.set_parameter(&"output_gain", NAN)
-	assert(instrument.patch.output_gain == 1.0)
+	music_volume.set_volume(NAN)
+	assert(music_volume.get_volume() == 1.0)
 	var snapshot := instrument.patch.duplicate(true) as SynthPatch
 	volume.set_value(0.5, true)
-	assert(snapshot.output_gain == 1.0)
+	assert(snapshot.output_gain == 0.5)
 	var independent := SynthInstrument.new()
 	independent.audio_enabled = false
 	root.add_child(independent)

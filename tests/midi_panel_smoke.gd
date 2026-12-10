@@ -105,7 +105,7 @@ func _run() -> void:
 	panel.step_midi = panel.step_midi.duplicate(true)
 	panel.step_midi.midi_by_step.erase("volume_wave")
 	tutorial.go_to_step(1)
-	check(panel.current_midi_file().ends_with("midi1.mid"), "Back navigation inherits by lesson order")
+	check(panel.current_midi_file() == panel.step_midi.midi_by_step["intro"], "Back navigation inherits by lesson order")
 	tutorial.lessons.push_front({"id": "unmapped", "title": "Unmapped", "body": "", "stage": 0})
 	tutorial.go_to_step(0)
 	panel.play()

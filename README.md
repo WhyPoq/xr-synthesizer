@@ -1,5 +1,16 @@
 # XR Synthesizer
 
+## Music volume
+
+The Volume module controls the shared **Music** audio bus: live keyboard notes,
+panel MIDI playback, question reference sounds, and the final three-part song.
+It changes ongoing playback immediately, and zero mutes all music. Volume is
+independent of instrument snapshots and stays where you leave it when changing
+steps or restoring a sound. It starts at 100% and is not written to disk.
+Button, switch, slider, keyboard-click, and unlock WAV effects use Master
+directly, so the music slider does not change their loudness. Configure those
+separately as described below.
+
 ## Control sounds (WAV only)
 
 Copy your `.wav` files into `assets/audio/`. Disable looping for button, switch
