@@ -64,6 +64,10 @@ func _run() -> void:
 	stop_touch.release_area.area_exited.emit(finger)
 	await create_timer(0.08).timeout
 	check(not panel.stop_button.active, "Stop releases when the finger leaves")
+	stop_touch.touch(finger)
+	check(not panel.stop_button.active, "Stop ignores a second touch during the release delay")
+	stop_touch.untouch(finger)
+	await create_timer(stop_touch.release_delay + 0.05).timeout
 	# A quick tap must remain visible for the minimum press time.
 	stop_touch.touch(finger)
 	stop_touch.untouch(finger)

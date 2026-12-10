@@ -18,6 +18,7 @@ func exercise_button(tutorial: SynthTutorial, step: int, name: String, finger: N
 	var button := tutorial.get_node("content/" + name) as SynthButton
 	var motion := button.get_node("Motion") as ControlMotion
 	var touch := button.get_node("TouchArea") as ControlTouchArea
+	await create_timer(touch.release_delay + 0.05).timeout
 	var start: Vector3 = motion.target.position
 	touch.touch(finger)
 	await create_timer(0.08).timeout

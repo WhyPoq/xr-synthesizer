@@ -240,6 +240,7 @@ func _check_midi_button(instrument: SynthInstrument) -> bool:
 	assert(instrument.engine.is_midi_playing()) # Small tracking jitter does not stop playback.
 	finger.global_position = away
 	await _settle()
+	await create_timer(area.release_delay + 0.05).timeout
 	finger.global_position = contact
 	await _settle()
 	assert(not instrument.engine.is_midi_playing() and not button.active)
@@ -285,6 +286,7 @@ func _check_touch(instrument: SynthInstrument) -> bool:
 	assert(instrument.patch.filter_enabled != initial)
 	second.global_position += Vector3(1, 0, 0)
 	await _settle()
+	await create_timer(area.release_delay + 0.05).timeout
 	first.global_position = area.global_position
 	await _settle()
 	assert(instrument.patch.filter_enabled == initial) # Exit and reentry rearm.
@@ -294,6 +296,7 @@ func _check_touch(instrument: SynthInstrument) -> bool:
 	assert(instrument.patch.filter_enabled == initial) # Tracking recovery inside does not toggle.
 	first.global_position += Vector3(1, 0, 0)
 	await _settle()
+	await create_timer(area.release_delay + 0.05).timeout
 	assert(area._armed)
 	first.global_position = area.global_position
 	await _settle()

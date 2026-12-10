@@ -97,7 +97,7 @@ func _run() -> void:
 		else:
 			check(not tutorial.save_note_label.visible, lesson_id + " does not show the recipe save note")
 		if tutorial.lessons[i].has("question"):
-			check(tutorial.get_node("content/ButtonListen/ActionLabel").text.is_empty() and tutorial.action_enabled(2), lesson_id + " Listen label is blank while the action remains available")
+			check(tutorial.get_node("content/ButtonListen/ActionLabel").text == "Listen" and tutorial.action_enabled(2), lesson_id + " Listen action has a visible label")
 		if tutorial.lessons[i].has("hint"):
 			var original_font := tutorial.body_label.font_size
 			var original_position := tutorial.body_label.position

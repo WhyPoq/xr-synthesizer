@@ -224,7 +224,6 @@ func listen() -> void:
 		_reference_synth.global_position = instrument.global_position
 	_reference_note_id = _reference_synth.note_on(60, 1.0, &"tutorial_reference")
 	_reference_timer.start(reference_note_seconds)
-	_show_feedback("Listen. Then try C4.", Color(0.55, 0.85, 1.0))
 
 func _on_reference_timeout() -> void:
 	if not is_instance_valid(_reference_synth): return
@@ -336,7 +335,7 @@ func _layout_display() -> void:
 			body_label.font_size -= 1
 
 func _refresh_actions() -> void:
-	var names := ["Back", "Hint", "", "Submit" if _needs_submission() else "Next"]
+	var names := ["Back", "Hint", "Listen", "Submit" if _needs_submission() else "Next"]
 	if lessons[step_index].get("complete", false): names[2] = "Play"
 	for i in _buttons.size():
 		var enabled := action_enabled(i)

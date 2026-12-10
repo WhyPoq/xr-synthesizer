@@ -8,9 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://crlvb1msscoqo" path="res://scenes/controls/indicator_light.tscn" id="5_light"]
 [ext_resource type="PackedScene" uid="uid://b1g14wbr7yjjn" path="res://assets/synth_assets/details/panel_screw.glb" id="5_xv1q0"]
 
-[sub_resource type="BoxShape3D" id="ReleaseShape"]
-size = Vector3(0.048, 0.048, 0.048)
-
 [node name="PlayPanel" type="Node3D" unique_id=833004629]
 script = ExtResource("3_panel")
 step_midi = ExtResource("4_map")
@@ -49,28 +46,8 @@ off_color = Color(0.35, 0.35, 0.35, 1)
 [node name="Play" parent="content" unique_id=812956156 instance=ExtResource("2_button")]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -0.029786877, 0.0011922349, 0.039)
 
-[node name="TouchArea" parent="content/Play" index="2" unique_id=1747347706 node_paths=PackedStringArray("release_area")]
-release_area = NodePath("ReleaseArea")
-
-[node name="ReleaseArea" type="Area3D" parent="content/Play/TouchArea" index="1" unique_id=1169144077]
-collision_layer = 0
-collision_mask = 2097152
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="content/Play/TouchArea/ReleaseArea" unique_id=648755237]
-shape = SubResource("ReleaseShape")
-
 [node name="Stop" parent="content" unique_id=148586885 instance=ExtResource("2_button")]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0.03, 0.0011922349, 0.039)
-
-[node name="TouchArea" parent="content/Stop" index="2" unique_id=1747347706 node_paths=PackedStringArray("release_area")]
-release_area = NodePath("ReleaseArea")
-
-[node name="ReleaseArea" type="Area3D" parent="content/Stop/TouchArea" index="1" unique_id=695690245]
-collision_layer = 0
-collision_mask = 2097152
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="content/Stop/TouchArea/ReleaseArea" unique_id=1714128874]
-shape = SubResource("ReleaseShape")
 
 [node name="PlayLabel" type="Label3D" parent="content" unique_id=184209168]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.029786877, -0.02873113, 0.04)

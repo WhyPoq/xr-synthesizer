@@ -16,12 +16,15 @@ script = ExtResource("2_switch")
 
 [node name="toggle_switch2" parent="." unique_id=1073893411 instance=ExtResource("1_7qq08")]
 
+[node name="Toggle" parent="toggle_switch2/toggle_switch" index="1"]
+position = Vector3(0, 0, 0.00084265)
+
 [node name="Motion" type="Node" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("4_motion")
 target = NodePath("../toggle_switch2/toggle_switch/Toggle")
 property = NodePath("rotation_degrees")
-inactive_offset = Vector3(18, 0, 0)
-active_offset = Vector3(-18, 0, 0)
+inactive_offset = Vector3(8, 0, 0)
+active_offset = Vector3(-8, 0, 0)
 
 [node name="TouchArea" type="Area3D" parent="." node_paths=PackedStringArray("release_area")]
 position = Vector3(0, 0, 0.004)
@@ -42,3 +45,5 @@ collision_mask = 2097152
 shape = SubResource("ReleaseShape")
 
 [connection signal="activated" from="TouchArea" to="." method="toggle"]
+
+[editable path="toggle_switch2"]
