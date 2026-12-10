@@ -3,6 +3,7 @@ extends Node3D
 
 signal step_changed(index: int)
 signal answer_checked(correct: bool)
+signal final_play_requested
 
 @export var instrument: SynthInstrument
 @export_range(0.1, 5.0) var reference_note_seconds: float = 1.0
@@ -12,6 +13,8 @@ var step_index := 0
 var showing_hint := false
 var transitioning := false
 var lessons: Array[Dictionary] = SynthTutorialLessons.steps()
+const FINAL_INSTRUMENT_IDS := ["pad", "lead", "bass"]
+var created_instruments: Dictionary[String, SynthPatch] = {}
 var _visited := {}
 var _completed_steps := {}
 var _unlocked_modules := {}
@@ -39,6 +42,7 @@ var _body_preferred_font_size := 36
 @onready var hint_label: Label3D = $Display/Hint
 @onready var feedback_label: Label3D = $Display/Feedback
 @onready var progress_label: Label3D = $Display/Progress
+@onready var save_note_label: Label3D = $Display/SaveNote
 
 func _ready() -> void:
 	_hint_preferred_font_size = hint_label.font_size
@@ -81,6 +85,15 @@ func _begin() -> void:
 
 func go_to_step(index: int) -> void:
 	if index < 0 or index >= lessons.size(): return
+	# Completed unlock prompts are skipped in either navigation direction.
+	var direction := -1 if index < step_index else 1
+	while lessons[index].has("unlock") and _unlocked_modules.has(lessons[index].unlock):
+		index += direction
+		if index < 0 or index >= lessons.size(): return
+	if index != step_index and instrument and step_index >= 0 and step_index < lessons.size():
+		var previous_id: String = lessons[step_index].get("id", "")
+		if previous_id in FINAL_INSTRUMENT_IDS:
+			created_instruments[previous_id] = instrument.capture_patch()
 	_hide_unlock_zone()
 	step_index = index
 	showing_hint = false
@@ -89,8 +102,6 @@ func go_to_step(index: int) -> void:
 	_clear_feedback()
 	var lesson := lessons[step_index]
 	var stage: int = lesson.stage
-	# A completed unlock step already exposes its new module while awaiting Next.
-	if lesson.has("unlock") and _unlocked_modules.has(lesson.unlock): stage += 1
 	if instrument:
 		var base_active := stage >= 1 and _unlocked_modules.has("BaseFrequency")
 		var filter_active := stage >= 2 and _unlocked_modules.has("LowPassFilter")
@@ -112,6 +123,8 @@ func go_to_step(index: int) -> void:
 			instrument.set_parameter(&"filter_enabled", false)
 			instrument.set_parameter(&"envelope_enabled", true)
 			instrument.set_parameter(&"release_seconds", SynthTutorialLessons.PLUCK_RELEASE)
+		if envelope_active and created_instruments.has(lesson.id):
+			instrument.apply_patch(created_instruments[lesson.id])
 	_visited[index] = true
 	if lesson.has("unlock") and not _unlocked_modules.has(lesson.unlock): _show_unlock_zone(lesson.unlock)
 	_refresh_display()
@@ -123,7 +136,7 @@ func action_enabled(index: int) -> bool:
 	match index:
 		0: return step_index > 0
 		1: return lesson.has("hint")
-		2: return lesson.has("question") and instrument != null
+		2: return (lesson.has("question") or lesson.get("complete", false)) and instrument != null
 		3: return not lesson.get("complete", false) and (not lesson.has("unlock") or _unlocked_modules.has(lesson.unlock))
 	return false
 
@@ -134,7 +147,9 @@ func perform_action(index: int) -> void:
 		1:
 			showing_hint = not showing_hint
 			_refresh_display()
-		2: listen()
+		2:
+			if lessons[step_index].get("complete", false): final_play_requested.emit()
+			else: listen()
 		3:
 			if _needs_submission(): submit()
 			else:
@@ -182,8 +197,7 @@ func _finish_module_unlock(module_name: String, unlock_step: int) -> void:
 	if _unlocked_modules.has(module_name): return
 	_unlocked_modules[module_name] = true
 	_completed_steps[step_index] = true
-	go_to_step(unlock_step)
-	_show_feedback("Unlocked! Press Next.", Color(0.5, 1.0, 0.65))
+	go_to_step(unlock_step + 1)
 
 func listen() -> void:
 	if not instrument or not lessons[step_index].has("question"): return
@@ -267,10 +281,10 @@ func _refresh_display() -> void:
 	title_label.text = _display_text(lesson.title)
 	body_label.text = _display_text(lesson.body)
 	body_label.font_size = _body_preferred_font_size
-	if lesson.has("unlock") and _unlocked_modules.has(lesson.unlock):
-		body_label.text = "Unlocked.\nPress Next to continue."
 	hint_label.visible = showing_hint
 	hint_label.text = _display_text("Hint:\n" + str(lesson.hint).strip_edges()) if lesson.has("hint") else ""
+	save_note_label.text = lesson.get("save_note", "")
+	save_note_label.visible = not save_note_label.text.is_empty()
 	_layout_display()
 	progress_label.text = "All done" if lesson.get("complete", false) else "%d / %d" % [step_index + 1, lessons.size() - 1]
 	_refresh_actions()
@@ -304,11 +318,14 @@ func _layout_display() -> void:
 	hint_label.position = Vector3(-0.086, CONTENT_BOTTOM, 0)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	save_note_label.position = Vector3(-0.086, CONTENT_BOTTOM, 0)
+	var note_height := _text_height(save_note_label)
+	if note_height > 0.0: hint_label.position.y += note_height + CONTENT_GAP
 	body_label.font_size = _body_preferred_font_size
 	hint_label.font_size = _hint_preferred_font_size
 	var available := CONTENT_TOP - CONTENT_BOTTOM
-	var gap := CONTENT_GAP if not hint_label.text.is_empty() else 0.0
-	while _text_height(body_label) + _text_height(hint_label) + gap > available:
+	var gap := CONTENT_GAP * (int(not hint_label.text.is_empty()) + int(note_height > 0.0))
+	while _text_height(body_label) + _text_height(hint_label) + note_height + gap > available:
 		if body_label.font_size > 24:
 			body_label.font_size -= 1
 		elif hint_label.font_size > 28:
@@ -319,7 +336,8 @@ func _layout_display() -> void:
 			body_label.font_size -= 1
 
 func _refresh_actions() -> void:
-	var names := ["Back", "Hint", "Listen", "Submit" if _needs_submission() else "Next"]
+	var names := ["Back", "Hint", "", "Submit" if _needs_submission() else "Next"]
+	if lessons[step_index].get("complete", false): names[2] = "Play"
 	for i in _buttons.size():
 		var enabled := action_enabled(i)
 		var label: Label3D = _buttons[i].get_node("ActionLabel")

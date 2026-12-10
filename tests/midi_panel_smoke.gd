@@ -16,6 +16,9 @@ func _run() -> void:
 	var tutorial := main.get_node("content/TutorialScreen") as SynthTutorial
 	var panel := synth.get_node("PlayPanel") as SynthMidiPanel
 	check(panel.instrument == synth and panel.tutorial == tutorial, "Panel bindings")
+	# Playback behavior uses a known note-bearing fixture, independent of WIP exports.
+	panel.step_midi = panel.step_midi.duplicate(true)
+	panel.step_midi.midi_by_step["lead"] = "res://resources/midi/midi2.mid"
 	check(not synth.has_node("Speaker/content/TestMidi"), "Speaker has no MIDI controls")
 	# Exercise the real panel and tutorial without starting XR or audio hardware.
 	main.get_node("XROrigin3D").free()
@@ -77,7 +80,7 @@ func _run() -> void:
 	for i in tutorial.lessons.size():
 		if tutorial.lessons[i].id == "bass":
 			tutorial.go_to_step(i)
-	check(panel.current_midi_file().ends_with("midi3.mid"), "Step ID selects MIDI")
+	check(panel.current_midi_file() == panel.step_midi.midi_by_step["bass"], "Step ID selects MIDI")
 	panel.play()
 	check(synth.engine._clip != null, "Selected clip plays")
 	# Finish quickly by rendering at a lower sample rate.
@@ -96,7 +99,7 @@ func _run() -> void:
 		check(panel.is_visible_in_tree() and panel.play_button.is_visible_in_tree(), "Panel available on every step")
 		check(panel.current_midi_file() == previous_path, "Empty steps inherit the previous MIDI")
 		panel.play_button.press()
-		check(synth.engine.is_midi_playing(), "Play works on every step including unlocks")
+		check(panel.is_playing(), "Play works on every step including unlocks and the finale")
 		panel.stop()
 	# Missing IDs also inherit when navigating backwards from a later song.
 	panel.step_midi = panel.step_midi.duplicate(true)
@@ -111,7 +114,7 @@ func _run() -> void:
 	for i in tutorial.lessons.size():
 		if tutorial.lessons[i].id == "bass":
 			tutorial.go_to_step(i)
-	check(panel.current_midi_file().ends_with("midi3.mid"), "Mapping survives reordered steps")
+	check(panel.current_midi_file() == panel.step_midi.midi_by_step["bass"], "Mapping survives reordered steps")
 	main.free()
 	print("MIDI_PANEL_SMOKE: ", "PASS" if failures.is_empty() else failures)
 	quit(0 if failures.is_empty() else 1)

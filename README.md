@@ -61,6 +61,40 @@ defaults you can replace.
 The panel's **Step Midi** property selects this resource; **Instrument** and
 **Tutorial** are wired in `scenes/synthesizer.tscn`.
 
+## Individual instrument tracks and the final song
+
+Open `resources/midi/tutorial_step_midi.tres` in the Inspector to assign all six
+MIDI files. The current assignments are:
+
+| Inspector property | MIDI | Plays on |
+| --- | --- | --- |
+| Midi By Step → pad | `final_chords_test.mid` | Pad recipe, using the current controls |
+| Midi By Step → lead | `final_pluck_test.mid` | Pluck recipe, using the current controls |
+| Midi By Step → bass | `final_bass_test.mid` | Bass recipe, using the current controls |
+| Final Song → Final Pad Midi | `final_chords.mid` | Final song's pad part |
+| Final Song → Final Pluck Midi | `final_pluck.mid` | Final song's pluck part |
+| Final Song → Final Bass Midi | `final_bass.mid` | Final song's bass part |
+
+The final pluck recipe keeps the older `lead` key for compatibility. Put your
+files in `resources/midi/`; dictionary values use the full `res://` path. The
+three Final Song fields have file pickers. The `complete` dictionary entry is
+unused: the final screen always plays the three Final Song files together.
+
+Leaving a recipe remembers that instrument's actual control settings in memory
+for this session. Going Back restores those settings so you can revise them.
+No presets or learner settings are written to disk; restarting the app clears
+them. Finish all three recipes before playing the finale.
+
+On the final screen, press **Play** on the tutorial screen or music panel to hear
+all three saved instruments together. The music panel's **Stop** stops all parts;
+going Back also stops them. Repeated Play presses do not restart playback.
+
+Export the three final parts from the same song, with the same tempo map and
+bar-one origin. Preserve leading rests so the parts align. Use MIDI format 0 or
+1 with PPQ timing. Each part uses its saved instrument sound; MIDI program
+changes do not select a different instrument. The three parts share one audio
+clock and are mixed at one-third level each to leave headroom.
+
 Name: Konstantin Skliar
 
 Student Number: D23125128

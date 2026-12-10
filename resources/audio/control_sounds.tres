@@ -16,5 +16,5 @@ key_press = ExtResource("1_p5xkv")
 key_release = ExtResource("2_cla58")
 button_volume_db = 0.0
 switch_volume_db = 0.0
-slider_volume_db = -60.0
+slider_volume_db = -54.839
 key_volume_db = -24.979

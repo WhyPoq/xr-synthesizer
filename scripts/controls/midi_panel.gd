@@ -7,6 +7,9 @@ extends Node3D
 
 var _stop_press_timer: Timer
 var _stop_held := false
+const ENSEMBLE_ENGINE = preload("res://scripts/synth/midi_ensemble.gd")
+var _ensemble: SynthEngine
+var _ensemble_output: SynthAudioOutput
 
 @onready var play_button: SynthButton = $content/Play
 @onready var stop_button: SynthButton = $content/Stop
@@ -26,6 +29,7 @@ func _ready() -> void:
 	stop_touch.released.connect(_on_stop_released)
 	if tutorial:
 		tutorial.step_changed.connect(_on_step_changed)
+		tutorial.final_play_requested.connect(play)
 	_update_buttons()
 	set_process(false)
 
@@ -45,7 +49,10 @@ func current_midi_file() -> String:
 
 
 func play() -> void:
-	if not instrument or instrument.engine.is_midi_playing():
+	if not instrument or is_playing():
+		return
+	if _is_final_step():
+		_play_final()
 		return
 	var path := current_midi_file()
 	if path.is_empty():
@@ -59,6 +66,7 @@ func play() -> void:
 func stop() -> void:
 	if instrument:
 		instrument.engine.stop_midi()
+	_clear_ensemble()
 	set_process(false)
 	_update_buttons()
 
@@ -89,18 +97,85 @@ func _finish_stop_press() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _ensemble != null and not _ensemble.is_midi_playing(): _clear_ensemble()
 	_update_buttons()
-	if not instrument or not instrument.engine.is_midi_playing():
+	if not is_playing():
 		set_process(false)
 
 
 func _update_buttons() -> void:
-	var playing := instrument != null and instrument.engine.is_midi_playing()
+	var playing := is_playing()
 	play_button.set_active(playing)
 	playback_light.set_active(playing)
-	$content/PlayLabel.modulate = Color.WHITE if not current_midi_file().is_empty() else Color(0.4, 0.4, 0.4)
+	var available := can_play_final() if _is_final_step() else not current_midi_file().is_empty()
+	$content/PlayLabel.modulate = Color.WHITE if available else Color(0.4, 0.4, 0.4)
+
+
+func is_playing() -> bool:
+	return (instrument != null and instrument.engine.is_midi_playing()) or (_ensemble != null and _ensemble.is_midi_playing())
+
+
+func _is_final_step() -> bool:
+	return tutorial != null and tutorial.step_index >= 0 and tutorial.step_index < tutorial.lessons.size() and tutorial.lessons[tutorial.step_index].get("complete", false)
+
+
+func can_play_final() -> bool:
+	if not step_midi or not tutorial: return false
+	for path in step_midi.final_files():
+		if path.is_empty(): return false
+	for id in SynthTutorial.FINAL_INSTRUMENT_IDS:
+		if not tutorial.created_instruments.has(id): return false
+	return true
+
+
+func _play_final() -> void:
+	if not can_play_final():
+		push_warning("Final song needs three assigned MIDI files and saved pad, pluck and bass sounds. Complete each recipe first.")
+		return
+	# Validate every file before starting, so an invalid part never plays a partial song.
+	var clips: Array[SynthMidiClip] = []
+	for path in step_midi.final_files():
+		var clip := SynthMidiClip.new()
+		if not clip.load_file(path):
+			push_warning("Cannot load final song MIDI: " + path)
+			return
+		clips.append(clip)
+	var patches: Array[SynthPatch] = []
+	for id in SynthTutorial.FINAL_INSTRUMENT_IDS:
+		patches.append(tutorial.created_instruments[id])
+	_clear_ensemble()
+	var mixer := ENSEMBLE_ENGINE.new()
+	mixer.configure(clips, patches, instrument.polyphony)
+	_ensemble = mixer
+	if instrument.audio_enabled:
+		_ensemble_output = SynthAudioOutput.new()
+		_ensemble_output.name = "FinalSongAudio"
+		_ensemble_output.top_level = true
+		if instrument.audio_output:
+			for property_name in ["bus", "volume_db", "max_db", "unit_size", "max_distance", "attenuation_model", "panning_strength"]:
+				_ensemble_output.set(property_name, instrument.audio_output.get(property_name))
+		add_child(_ensemble_output)
+		_ensemble_output.global_position = instrument.audio_output.global_position if instrument.audio_output else instrument.global_position
+		_ensemble_output.start(_ensemble)
+	set_process(true)
+	_update_buttons()
+
+
+func _clear_ensemble() -> void:
+	# Remove the output first to stop and join its audio worker before cleanup.
+	if is_instance_valid(_ensemble_output):
+		if _ensemble_output.is_inside_tree(): _ensemble_output.get_parent().remove_child(_ensemble_output)
+		_ensemble_output.queue_free()
+	_ensemble_output = null
+	if _ensemble != null: _ensemble.stop_midi()
+	_ensemble = null
 
 
 func _exit_tree() -> void:
+	_clear_ensemble()
 	if is_instance_valid(instrument):
 		instrument.engine.stop_midi()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready(): stop()

@@ -88,6 +88,16 @@ func _run() -> void:
 		check(body_box.position.y > -0.035, lesson_id + " body clears feedback")
 		check(body_box.position.x >= -0.09 and body_box.end.x <= 0.09, lesson_id + " body fits width")
 		check(tutorial.body_label.font_size >= 24, lesson_id + " body stays readable")
+		if lesson_id in SynthTutorial.FINAL_INSTRUMENT_IDS:
+			check(not tutorial.action_enabled(1) and not tutorial.hint_label.visible, lesson_id + " final recipe has no Hint action")
+			check(tutorial.save_note_label.visible and tutorial.save_note_label.text.contains("Press Next"), lesson_id + " shows when its sound will be saved")
+			var note_box := bounds(tutorial.save_note_label)
+			check(body_box.position.y >= note_box.end.y + 0.002, lesson_id + " save note does not overlap settings")
+			check(note_box.position.y > -0.035 and tutorial.save_note_label.font_size >= 24, lesson_id + " save note is readable and clears feedback")
+		else:
+			check(not tutorial.save_note_label.visible, lesson_id + " does not show the recipe save note")
+		if tutorial.lessons[i].has("question"):
+			check(tutorial.get_node("content/ButtonListen/ActionLabel").text.is_empty() and tutorial.action_enabled(2), lesson_id + " Listen label is blank while the action remains available")
 		if tutorial.lessons[i].has("hint"):
 			var original_font := tutorial.body_label.font_size
 			var original_position := tutorial.body_label.position
