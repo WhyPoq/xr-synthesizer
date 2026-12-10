@@ -1,6 +1,14 @@
-[gd_resource type="Resource" script_class="SynthControlSounds" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SynthControlSounds" format=3 uid="uid://ft1jimg5kcef"]
 
-[ext_resource type="Script" path="res://scripts/controls/control_sounds.gd" id="1_sounds"]
+[ext_resource type="AudioStream" uid="uid://c2fqsratpe0dj" path="res://assets/audio/key_press.wav" id="1_p5xkv"]
+[ext_resource type="Script" uid="uid://bvqnewvfeckqd" path="res://scripts/controls/control_sounds.gd" id="1_sounds"]
+[ext_resource type="AudioStream" uid="uid://brn2iuebsm5cx" path="res://assets/audio/key_release.wav" id="2_cla58"]
+[ext_resource type="AudioStream" uid="uid://bmu4qxn1wncoo" path="res://assets/audio/slider_loop.wav" id="4_f1ri6"]
+[ext_resource type="AudioStream" uid="uid://c5mk8rgb7bjwi" path="res://assets/audio/swtich.wav" id="5_vk7gb"]
 
 [resource]
 script = ExtResource("1_sounds")
+switch_toggle = ExtResource("5_vk7gb")
+slider_move = ExtResource("4_f1ri6")
+key_press = ExtResource("1_p5xkv")
+key_release = ExtResource("2_cla58")

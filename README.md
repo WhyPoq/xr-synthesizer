@@ -22,8 +22,8 @@ Keyboard clicks are separate from the notes played by the synthesizer.
 For unlock sounds, open `scenes/tutorial/module_unlock_zone.tscn` and set:
 
 - **UnlockCharge > Stream**: your charging WAV. Enable **Forward** looping in
-  that WAV's Import settings and Reimport. Code raises its pitch from 0.85 to
-  1.15 as the hold progresses and fades its volume in/out.
+  that WAV's Import settings and Reimport. It plays at its original pitch;
+  code fades its volume in/out.
 - **UnlockComplete > Stream**: your completion WAV, with looping disabled.
   Adjust this player's **Volume dB** to set completion loudness.
 
