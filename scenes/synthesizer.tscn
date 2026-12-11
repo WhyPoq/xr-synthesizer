@@ -198,7 +198,7 @@ environment = SubResource("Environment_tjuca")
 [node name="content" type="Node3D" parent="." unique_id=351446812]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="content" unique_id=954595673]
-transform = Transform3D(0.19825, 0.69453377, -0.69160676, -0.33681118, 0.71091664, 0.6173781, 0.92046475, 0.11054569, 0.374866, 0, 0.3736403, 0.41829133)
+transform = Transform3D(0.8832766, 0.011427907, 0.46871307, -0.3368112, 0.71091676, 0.617378, -0.32616064, -0.70318335, 0.63178515, 0.07236874, 0.3736403, 0.48824477)
 light_color = Color(0.9999998, 0.96297055, 0.9031765, 1)
 light_energy = 2.0
 

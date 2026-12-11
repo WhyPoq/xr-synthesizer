@@ -269,8 +269,8 @@ func _check_touch(instrument: SynthInstrument) -> bool:
 	assert(instrument.patch.filter_enabled != initial)
 	await _settle()
 	assert(instrument.patch.filter_enabled != initial) # Holding does not repeat.
-	# Crossing the activation edge without leaving the outer area is not a new press.
-	first.global_position += control.global_basis.x * 0.021
+	# Pushing through the activation area stays inside the deeper release area.
+	first.global_position -= control.global_basis.z * 0.02
 	await _settle()
 	assert(area._fingers.is_empty())
 	assert(area.release_area.get_overlapping_areas().has(first))

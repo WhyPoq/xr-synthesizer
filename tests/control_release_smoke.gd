@@ -18,16 +18,21 @@ func settle() -> void:
 	await process_frame
 
 func _run() -> void:
-	for scene in ["push_button", "plastic_button", "toggle_switch"]:
+	for variant in ["push_button", "plastic_button", "toggle_switch", "push_button_capsule", "plastic_button_capsule"]:
+		var scene: String = variant.trim_suffix("_capsule")
 		var control := load("res://scenes/controls/" + scene + ".tscn").instantiate() as Node3D
+		control.position = Vector3(0.1, 0.2, -0.1)
+		control.rotation = Vector3(0.2, 0.6, -0.3)
 		root.add_child(control)
 		var area := control.get_node("TouchArea") as ControlTouchArea
 		var inner := area.get_node("CollisionShape3D") as CollisionShape3D
 		var outer := area.release_area.get_node("CollisionShape3D") as CollisionShape3D
 		var inner_size: Vector3 = inner.shape.size
 		var outer_size: Vector3 = outer.shape.size
-		check(inner.position == outer.position and area.release_area.position == Vector3.ZERO, scene + " release volume is concentric")
-		check(outer_size.x > inner_size.x and outer_size.y > inner_size.y and outer_size.z > inner_size.z, scene + " release volume contains the press volume on every axis")
+		var outer_center := area.release_area.position + outer.position
+		check(is_equal_approx(outer_size.x, inner_size.x) and is_equal_approx(outer_size.y, inner_size.y) and is_equal_approx(outer_center.x, inner.position.x) and is_equal_approx(outer_center.y, inner.position.y), scene + " release sides match the hit zone")
+		check(is_equal_approx(outer_center.z + outer_size.z * 0.5, inner.position.z + inner_size.z * 0.5), scene + " release front matches the hit zone")
+		check(outer_center.z - outer_size.z * 0.5 < inner.position.z - inner_size.z * 0.5, scene + " release volume extends only deeper into the control")
 		var activations := [0]
 		area.activated.connect(func(): activations[0] += 1)
 		var finger := FingerTouchDetector.new()
@@ -37,18 +42,40 @@ func _run() -> void:
 		var sphere := SphereShape3D.new()
 		sphere.radius = 0.002
 		collider.shape = sphere
+		var finger_radius := sphere.radius
+		if variant.ends_with("_capsule"):
+			var capsule := CapsuleShape3D.new()
+			capsule.radius = 0.006
+			capsule.height = 0.028
+			collider.shape = capsule
+			collider.position.y = -0.008
+			finger_radius = capsule.radius
+			finger.basis = area.global_basis
 		finger.add_child(collider)
 		finger.position = Vector3(1, 0, 0)
 		root.add_child(finger)
 		finger.set_tracking(true)
 		await settle()
+		if control is SynthButton:
+			var button := control as SynthButton
+			var rest := button.motion.target.position
+			finger.global_position = area.to_global(inner.position + Vector3(0, 0, inner_size.z * 0.5 + finger_radius - 0.001))
+			await settle()
+			check(activations[0] == 0 and not button.active, scene + " a light touch does not activate")
+			check(button.motion.target.position.is_equal_approx(rest), scene + " a light touch does not animate the cap")
+			await create_timer(0.23).timeout
+			check(activations[0] == 0, scene + " holding a light touch never activates")
+			finger.global_position = Vector3(1, 0, 0)
+			await settle()
+			await create_timer(0.1).timeout
+			check(button.motion.target.position.is_equal_approx(rest), scene + " abandoning a partial press keeps the cap at rest")
 		finger.global_position = area.global_position
 		await settle()
 		check(activations[0] == 1, scene + " first contact activates")
-		var outer_only := area.global_position + Vector3((inner_size.x + outer_size.x) * 0.25, 0, 0)
+		var outer_only := area.to_global(inner.position + Vector3(0, 0, -inner_size.z * 0.5 - finger_radius - 0.004))
 		finger.global_position = outer_only
 		await settle()
-		check(area._fingers.is_empty() and not area._nearby.is_empty(), scene + " finger can leave press area while staying in release area")
+		check(area._fingers.is_empty() and not area._nearby.is_empty(), scene + " pushing deeper leaves the hit zone but stays in the release zone")
 		await create_timer(0.23).timeout
 		finger.global_position = area.global_position
 		await settle()
@@ -70,6 +97,19 @@ func _run() -> void:
 		finger.global_position = area.global_position
 		await settle()
 		check(activations[0] == 2, scene + " deliberate second press activates")
+		finger.global_position = area.to_global(inner.position + Vector3(inner_size.x * 0.5 + finger_radius + 0.003, 0, 0))
+		await settle()
+		check(area._nearby.is_empty(), scene + " moving just beyond the hit zone sideways clears release")
+		await create_timer(0.23).timeout
+		check(area._armed, scene + " sideways withdrawal rearms")
+		finger.global_position = area.global_position
+		await settle()
+		check(activations[0] == 3, scene + " another press works after sideways withdrawal")
+		finger.global_position = area.to_global(inner.position + Vector3(0, 0, inner_size.z * 0.5 + finger_radius + 0.003))
+		await settle()
+		check(area._nearby.is_empty(), scene + " pulling just in front of the hit zone clears release")
+		await create_timer(0.23).timeout
+		check(area._armed, scene + " forward withdrawal rearms")
 		finger.free()
 		control.free()
 	var panel := load("res://scenes/modules/play_panel.tscn").instantiate() as Node3D

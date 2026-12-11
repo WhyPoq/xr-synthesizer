@@ -6,10 +6,10 @@
 [ext_resource type="Script" uid="uid://32u3e6lin5us" path="res://scripts/controls/control_motion.gd" id="4_motion"]
 
 [sub_resource type="BoxShape3D" id="TouchShape"]
-size = Vector3(0.024, 0.024, 0.024)
+size = Vector3(0.018, 0.018, 0.012)
 
 [sub_resource type="BoxShape3D" id="ReleaseShape"]
-size = Vector3(0.048, 0.048, 0.048)
+size = Vector3(0.018, 0.018, 0.036)
 
 [node name="Button" type="Node3D" unique_id=1185921239]
 script = ExtResource("2_button")
@@ -32,11 +32,13 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("3_touch")
 release_area = NodePath("ReleaseArea")
+press_depth = 0.003
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea" unique_id=1994110563]
 shape = SubResource("TouchShape")
 
 [node name="ReleaseArea" type="Area3D" parent="TouchArea"]
+position = Vector3(0, 0, -0.012)
 collision_layer = 0
 collision_mask = 2097152
 
