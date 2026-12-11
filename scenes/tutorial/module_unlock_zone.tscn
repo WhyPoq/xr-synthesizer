@@ -1,9 +1,8 @@
-[gd_scene format=4]
+[gd_scene format=3 uid="uid://wm53ptubu6hy"]
 
-[ext_resource type="Script" path="res://scripts/tutorial/module_unlock_zone.gd" id="1_381ud"]
-[ext_resource type="AudioStream" path="res://assets/audio/unlock_charge.wav" id="2_o8g1q"]
-[ext_resource type="AudioStream" path="res://assets/audio/unlock_complete.wav" id="3_shcbs"]
-
+[ext_resource type="Script" uid="uid://dh7cqp8rihsqy" path="res://scripts/tutorial/module_unlock_zone.gd" id="1_381ud"]
+[ext_resource type="AudioStream" uid="uid://dgqfodqd3pnq7" path="res://assets/audio/unlock_charging.wav" id="3_o8g1q"]
+[ext_resource type="AudioStream" uid="uid://olgy3xrwevy2" path="res://assets/audio/unlock_complete.wav" id="3_shcbs"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/unlock_cube_edges.res" id="4_edges"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bsq3h"]
@@ -53,7 +52,7 @@ font_size = 30
 outline_size = 4
 
 [node name="UnlockCharge" type="AudioStreamPlayer3D" parent="." unique_id=994800777]
-stream = ExtResource("2_o8g1q")
+stream = ExtResource("3_o8g1q")
 volume_db = -80.0
 max_distance = 5.0
 

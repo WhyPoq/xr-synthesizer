@@ -136,9 +136,9 @@ func _run() -> void:
 	check(tutorial.step_index == SynthTutorialTestHelpers.lesson_index(tutorial, 8) and tutorial.feedback_label.text == "Correct!", "Correct pluck answer must advance immediately")
 	await create_timer(0.06).timeout
 	check(tutorial.step_index == SynthTutorialTestHelpers.lesson_index(tutorial, 8), "Pluck answer did not advance to pad")
-	for title in ["pad", "lead", "bass"]:
+	for title in ["pad", "pluck", "bass"]:
 		check(tutorial.title_label.text.to_lower().contains(title), "Recipe missing: " + title)
-		check(tutorial.body_label.text.contains("A ") and tutorial.body_label.text.contains("R "), "Recipe should show envelope settings")
+		check(tutorial.body_label.text.contains("Attack:") and tutorial.body_label.text.contains("Decay:") and tutorial.body_label.text.contains("Sustain:") and tutorial.body_label.text.contains("Release:"), "Recipe should show all envelope settings")
 		check(not tutorial.action_enabled(2), "Listen should be inactive on free experiment slides")
 		tutorial.perform_action(3)
 	check(tutorial.lessons[tutorial.step_index].get("complete", false), "Tutorial has no completion state")

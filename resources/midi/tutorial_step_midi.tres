@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SynthStepMidiMap" format=3 uid="uid://dw2ugxocp1k3g"]
+
+[ext_resource type="Script" uid="uid://bi0hwtjtyxlb5" path="res://scripts/tutorial/step_midi_map.gd" id="1_map"]
+
+[resource]
+script = ExtResource("1_map")
+default_midi_file = "res://resources/midi/midi1_2.mid"
+midi_by_step = Dictionary[String, String]({
+"base_frequency": "",
+"bass": "res://resources/midi/final_bass_test.mid",
+"complete": "",
+"envelope": "res://resources/midi/midi3.mid",
+"filter_question": "",
+"intro": "res://resources/midi/midi1_2.mid",
+"lead": "res://resources/midi/final_pluck_test.mid",
+"low_pass": "res://resources/midi/midi2.mid",
+"pad": "res://resources/midi/final_chords_test.mid",
+"pluck_question": "",
+"unlock_BaseFrequency": "",
+"unlock_Envelope": "",
+"unlock_LowPassFilter": "",
+"volume_wave": "",
+"wave_question": ""
+})
+final_pad_midi = "res://resources/midi/final_chords.mid"
+final_pluck_midi = "res://resources/midi/final_pluck.mid"
+final_bass_midi = "res://resources/midi/final_bass.mid"

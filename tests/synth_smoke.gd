@@ -332,7 +332,7 @@ func _check_patches_and_keyboard() -> bool:
 	other.apply_patch(saved)
 	other.note_on(48)
 	assert(other.patch.output_gain == 0.1 and instrument.patch.output_gain == 0.5)
-	instrument.set_parameter(&"output_gain", 0.8)
+	preload("res://scripts/synth/music_volume.gd").set_volume(0.8)
 	assert(other.patch.output_gain == 0.1)
 	assert(instrument.get_node("Volume/content/SliderLarge").value == 0.8)
 	assert(instrument.initial_patch.output_gain == 0.5)

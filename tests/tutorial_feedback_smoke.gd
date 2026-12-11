@@ -41,7 +41,7 @@ func _run() -> void:
 	tutorial.submit()
 	tutorial.listen()
 	await create_timer(0.12).timeout
-	check(tutorial.feedback_label.visible and tutorial.feedback_label.text.begins_with("Listen"), "Old answer timer must not hide newer listening feedback")
+	check(not tutorial.feedback_label.visible and tutorial.feedback_label.text.is_empty(), "Listening must not add feedback or prevent answer feedback from expiring")
 	tutorial.go_to_step(0)
 	check(not tutorial.feedback_label.visible, "Navigation must clear feedback")
 	tutorial.go_to_step(2)

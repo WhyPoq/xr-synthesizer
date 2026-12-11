@@ -1,36 +1,49 @@
 [gd_scene format=3 uid="uid://c76mvsgowjf8c"]
 
 [ext_resource type="PackedScene" uid="uid://dua01u32kfdpe" path="res://assets/synth_assets/controls/push_button.glb" id="1_ooq1e"]
-[ext_resource type="Script" path="res://scripts/controls/synth_button.gd" id="2_button"]
-[ext_resource type="Script" path="res://scripts/controls/control_touch_area.gd" id="3_touch"]
-[ext_resource type="Script" path="res://scripts/controls/control_motion.gd" id="4_motion"]
+[ext_resource type="Script" uid="uid://bwvv4xgn2ec74" path="res://scripts/controls/synth_button.gd" id="2_button"]
+[ext_resource type="Script" uid="uid://vsvskci3xcus" path="res://scripts/controls/control_touch_area.gd" id="3_touch"]
+[ext_resource type="Script" uid="uid://32u3e6lin5us" path="res://scripts/controls/control_motion.gd" id="4_motion"]
 
 [sub_resource type="BoxShape3D" id="TouchShape"]
-size = Vector3(0.024, 0.024, 0.024)
+size = Vector3(0.018, 0.018, 0.012)
+
+[sub_resource type="BoxShape3D" id="ReleaseShape"]
+size = Vector3(0.018, 0.018, 0.036)
 
 [node name="Button" type="Node3D" unique_id=1185921239]
 script = ExtResource("2_button")
 
 [node name="push_button2" parent="." unique_id=16830670 instance=ExtResource("1_ooq1e")]
 
-[node name="Button" parent="push_button2/push_button" index=0]
-scale = Vector3(1, 1, 1.35)
+[node name="Button" parent="push_button2/push_button" parent_id_path=PackedInt32Array(16830670, 1418013119) index="0" unique_id=2058204883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 3.489852e-05, 0.0041240454)
 
-[node name="Motion" type="Node" parent="." node_paths=PackedStringArray("target")]
+[node name="Motion" type="Node" parent="." unique_id=1235112395 node_paths=PackedStringArray("target")]
 script = ExtResource("4_motion")
 target = NodePath("../push_button2/push_button/Button")
 inactive_offset = Vector3(0, 0, 0.002)
 active_offset = Vector3(0, 0, -0.0045)
 
-[node name="TouchArea" type="Area3D" parent="."]
-position = Vector3(0, 0, 0.008)
+[node name="TouchArea" type="Area3D" parent="." unique_id=1747347706 node_paths=PackedStringArray("release_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)
 collision_layer = 1048576
 collision_mask = 0
 monitoring = false
 script = ExtResource("3_touch")
+release_area = NodePath("ReleaseArea")
+press_depth = 0.003
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea" unique_id=1994110563]
 shape = SubResource("TouchShape")
+
+[node name="ReleaseArea" type="Area3D" parent="TouchArea"]
+position = Vector3(0, 0, -0.012)
+collision_layer = 0
+collision_mask = 2097152
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea/ReleaseArea"]
+shape = SubResource("ReleaseShape")
 
 [connection signal="activated" from="TouchArea" to="." method="press"]
 

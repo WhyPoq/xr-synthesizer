@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://b1g14wbr7yjjn" path="res://assets/synth_assets/details/panel_screw.glb" id="2_qhypm"]
 [ext_resource type="PackedScene" uid="uid://h6x0qbh6kns1" path="res://scenes/controls/slider_large.tscn" id="3_174g6"]
 [ext_resource type="PackedScene" uid="uid://cn5y68y0jkyb5" path="res://assets/synth_assets/details/label_plate.glb" id="6_8fmip"]
-[ext_resource type="Script" path="res://scripts/synth/parameter_binding.gd" id="binding"]
+[ext_resource type="Script" path="res://scripts/synth/music_volume_binding.gd" id="binding"]
 
 [node name="Volume" type="Node3D" unique_id=1533475858]
 
@@ -24,9 +24,8 @@ transform = Transform3D(-0.94832367, 0.31730464, 0, -0.31730464, -0.94832367, 0,
 [node name="SliderLarge" parent="content" unique_id=38807530 instance=ExtResource("3_174g6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06758961, -0.02117598, 0.1487423)
 
-[node name="ParameterBinding" type="Node" parent="content/SliderLarge"]
+[node name="MusicVolumeBinding" type="Node" parent="content/SliderLarge"]
 script = ExtResource("binding")
-parameter = &"output_gain"
 
 [node name="label_3d" type="Label3D" parent="content/SliderLarge" unique_id=899230449]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0.02768156, 0.07564357, 0.0036118478)

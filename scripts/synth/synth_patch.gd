@@ -27,6 +27,7 @@ const RANGES = {
 @export var filter_enabled: bool = true
 @export var envelope_enabled: bool = true
 
+## Internal synth gain. The Volume module controls the separate Music bus.
 @export var output_gain: float = 0.5
 @export var filter_cutoff_hz: float = 20000.0
 @export var attack_seconds: float = 0.01

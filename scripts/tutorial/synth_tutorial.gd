@@ -3,6 +3,7 @@ extends Node3D
 
 signal step_changed(index: int)
 signal answer_checked(correct: bool)
+signal final_play_requested
 
 @export var instrument: SynthInstrument
 @export_range(0.1, 5.0) var reference_note_seconds: float = 1.0
@@ -12,6 +13,8 @@ var step_index := 0
 var showing_hint := false
 var transitioning := false
 var lessons: Array[Dictionary] = SynthTutorialLessons.steps()
+const FINAL_INSTRUMENT_IDS := ["pad", "lead", "bass"]
+var created_instruments: Dictionary[String, SynthPatch] = {}
 var _visited := {}
 var _completed_steps := {}
 var _unlocked_modules := {}
@@ -29,7 +32,9 @@ var _press_timers: Array[Timer] = []
 var _button_held := {}
 var _button_pulsing := {}
 var _hint_preferred_font_size := 32
-var _hint_preferred_y := 0.014
+const CONTENT_TOP := 0.069
+const CONTENT_BOTTOM := -0.032
+const CONTENT_GAP := 0.005
 var _body_preferred_font_size := 36
 
 @onready var title_label: Label3D = $Display/Title
@@ -37,10 +42,10 @@ var _body_preferred_font_size := 36
 @onready var hint_label: Label3D = $Display/Hint
 @onready var feedback_label: Label3D = $Display/Feedback
 @onready var progress_label: Label3D = $Display/Progress
+@onready var save_note_label: Label3D = $Display/SaveNote
 
 func _ready() -> void:
 	_hint_preferred_font_size = hint_label.font_size
-	_hint_preferred_y = hint_label.position.y
 	_body_preferred_font_size = body_label.font_size
 	_buttons.assign([$content/ButtonLeft, $content/ButtonHint, $content/ButtonListen, $content/ButtonRight])
 	for i in _buttons.size():
@@ -80,6 +85,15 @@ func _begin() -> void:
 
 func go_to_step(index: int) -> void:
 	if index < 0 or index >= lessons.size(): return
+	# Completed unlock prompts are skipped in either navigation direction.
+	var direction := -1 if index < step_index else 1
+	while lessons[index].has("unlock") and _unlocked_modules.has(lessons[index].unlock):
+		index += direction
+		if index < 0 or index >= lessons.size(): return
+	if index != step_index and instrument and step_index >= 0 and step_index < lessons.size():
+		var previous_id: String = lessons[step_index].get("id", "")
+		if previous_id in FINAL_INSTRUMENT_IDS:
+			created_instruments[previous_id] = instrument.capture_patch()
 	_hide_unlock_zone()
 	step_index = index
 	showing_hint = false
@@ -88,8 +102,6 @@ func go_to_step(index: int) -> void:
 	_clear_feedback()
 	var lesson := lessons[step_index]
 	var stage: int = lesson.stage
-	# A completed unlock step already exposes its new module while awaiting Next.
-	if lesson.has("unlock") and _unlocked_modules.has(lesson.unlock): stage += 1
 	if instrument:
 		var base_active := stage >= 1 and _unlocked_modules.has("BaseFrequency")
 		var filter_active := stage >= 2 and _unlocked_modules.has("LowPassFilter")
@@ -108,10 +120,11 @@ func go_to_step(index: int) -> void:
 		# These settings are supplied by the pluck question, after module defaults.
 		if lesson.get("question", "") == "pluck" and envelope_active:
 			instrument.set_parameter(&"waveform", SynthPatch.Waveform.SINE)
-			instrument.set_parameter(&"base_frequency", SynthPatch.BaseFrequency.MIDDLE)
 			instrument.set_parameter(&"filter_enabled", false)
 			instrument.set_parameter(&"envelope_enabled", true)
 			instrument.set_parameter(&"release_seconds", SynthTutorialLessons.PLUCK_RELEASE)
+		if envelope_active and created_instruments.has(lesson.id):
+			instrument.apply_patch(created_instruments[lesson.id])
 	_visited[index] = true
 	if lesson.has("unlock") and not _unlocked_modules.has(lesson.unlock): _show_unlock_zone(lesson.unlock)
 	_refresh_display()
@@ -123,7 +136,7 @@ func action_enabled(index: int) -> bool:
 	match index:
 		0: return step_index > 0
 		1: return lesson.has("hint")
-		2: return lesson.has("question") and instrument != null
+		2: return (lesson.has("question") or lesson.get("complete", false)) and instrument != null
 		3: return not lesson.get("complete", false) and (not lesson.has("unlock") or _unlocked_modules.has(lesson.unlock))
 	return false
 
@@ -134,7 +147,9 @@ func perform_action(index: int) -> void:
 		1:
 			showing_hint = not showing_hint
 			_refresh_display()
-		2: listen()
+		2:
+			if lessons[step_index].get("complete", false): final_play_requested.emit()
+			else: listen()
 		3:
 			if _needs_submission(): submit()
 			else:
@@ -182,8 +197,7 @@ func _finish_module_unlock(module_name: String, unlock_step: int) -> void:
 	if _unlocked_modules.has(module_name): return
 	_unlocked_modules[module_name] = true
 	_completed_steps[step_index] = true
-	go_to_step(unlock_step)
-	_show_feedback("Unlocked! Press Next.", Color(0.5, 1.0, 0.65))
+	go_to_step(unlock_step + 1)
 
 func listen() -> void:
 	if not instrument or not lessons[step_index].has("question"): return
@@ -210,7 +224,6 @@ func listen() -> void:
 		_reference_synth.global_position = instrument.global_position
 	_reference_note_id = _reference_synth.note_on(60, 1.0, &"tutorial_reference")
 	_reference_timer.start(reference_note_seconds)
-	_show_feedback("Listen. Then try C4.", Color(0.55, 0.85, 1.0))
 
 func _on_reference_timeout() -> void:
 	if not is_instance_valid(_reference_synth): return
@@ -267,11 +280,11 @@ func _refresh_display() -> void:
 	title_label.text = _display_text(lesson.title)
 	body_label.text = _display_text(lesson.body)
 	body_label.font_size = _body_preferred_font_size
-	if lesson.has("unlock") and _unlocked_modules.has(lesson.unlock):
-		body_label.text = "Unlocked.\nPress Next to continue."
 	hint_label.visible = showing_hint
-	hint_label.text = _display_text("Hint: " + lesson.hint) if showing_hint else ""
-	if showing_hint: _fit_hint_to_screen()
+	hint_label.text = _display_text("Hint:\n" + str(lesson.hint).strip_edges()) if lesson.has("hint") else ""
+	save_note_label.text = lesson.get("save_note", "")
+	save_note_label.visible = not save_note_label.text.is_empty()
+	_layout_display()
 	progress_label.text = "All done" if lesson.get("complete", false) else "%d / %d" % [step_index + 1, lessons.size() - 1]
 	_refresh_actions()
 
@@ -284,31 +297,46 @@ static func _display_text(source: String) -> String:
 		if lines[i].strip_edges().is_empty(): lines[i] += "\u2060"
 	return "\n".join(lines)
 
-func _fit_hint_to_screen() -> void:
-	# Preserve edited lesson wording and the preferred large font when it fits.
-	var body_font: Font = body_label.font if body_label.font else ThemeDB.fallback_font
-	var hint_font: Font = hint_label.font if hint_label.font else ThemeDB.fallback_font
-	var minimum_hint_height := (hint_font.get_multiline_string_size(hint_label.text, HORIZONTAL_ALIGNMENT_CENTER, hint_label.width, 20).y + hint_label.outline_size * 2) * hint_label.pixel_size
-	var available := 0.0
-	while true:
-		var body_height := body_font.get_multiline_string_size(body_label.text, HORIZONTAL_ALIGNMENT_CENTER, body_label.width, body_label.font_size).y * body_label.pixel_size
-		var height_below_origin := body_height
-		if body_label.vertical_alignment == VERTICAL_ALIGNMENT_CENTER: height_below_origin *= 0.5
-		elif body_label.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM: height_below_origin = 0.0
-		var needed_top := feedback_label.position.y + 0.009 + minimum_hint_height
-		hint_label.position.y = minf(maxf(_hint_preferred_y, needed_top), body_label.position.y - height_below_origin - 0.006)
-		available = hint_label.position.y - (feedback_label.position.y + 0.009)
-		if minimum_hint_height <= available or body_label.font_size <= 24: break
-		body_label.font_size -= 1
-	var size := _hint_preferred_font_size
-	while size > 20:
-		var height := (hint_font.get_multiline_string_size(hint_label.text, HORIZONTAL_ALIGNMENT_CENTER, hint_label.width, size).y + hint_label.outline_size * 2) * hint_label.pixel_size
-		if height <= available: break
-		size -= 1
-	hint_label.font_size = size
+func _text_height(label: Label3D) -> float:
+	if label.text.is_empty(): return 0.0
+	var font: Font = label.font if label.font else ThemeDB.fallback_font
+	return (font.get_multiline_string_size(label.text, label.horizontal_alignment, label.width, label.font_size).y + label.outline_size * 2) * label.pixel_size
+
+func _layout_display() -> void:
+	# Reserve hint space even when closed. Toggling Hint only changes visibility,
+	# never the body font, position, or wrapping.
+	title_label.position = Vector3(0, 0.095, 0)
+	title_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	title_label.font_size = 42
+	while _text_height(title_label) > 0.022 and title_label.font_size > 28:
+		title_label.font_size -= 1
+	progress_label.position.y = 0.103
+	body_label.position = Vector3(-0.086, CONTENT_TOP, 0)
+	body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	body_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	hint_label.position = Vector3(-0.086, CONTENT_BOTTOM, 0)
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	save_note_label.position = Vector3(-0.086, CONTENT_BOTTOM, 0)
+	var note_height := _text_height(save_note_label)
+	if note_height > 0.0: hint_label.position.y += note_height + CONTENT_GAP
+	body_label.font_size = _body_preferred_font_size
+	hint_label.font_size = _hint_preferred_font_size
+	var available := CONTENT_TOP - CONTENT_BOTTOM
+	var gap := CONTENT_GAP * (int(not hint_label.text.is_empty()) + int(note_height > 0.0))
+	while _text_height(body_label) + _text_height(hint_label) + note_height + gap > available:
+		if body_label.font_size > 24:
+			body_label.font_size -= 1
+		elif hint_label.font_size > 28:
+			hint_label.font_size -= 1
+		else:
+			# Accommodate unusually long custom lessons without overlapping.
+			if body_label.font_size <= 16: break
+			body_label.font_size -= 1
 
 func _refresh_actions() -> void:
 	var names := ["Back", "Hint", "Listen", "Submit" if _needs_submission() else "Next"]
+	if lessons[step_index].get("complete", false): names[2] = "Play"
 	for i in _buttons.size():
 		var enabled := action_enabled(i)
 		var label: Label3D = _buttons[i].get_node("ActionLabel")

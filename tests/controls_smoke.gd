@@ -32,6 +32,7 @@ func _run() -> void:
 		if not node is SynthSlider:
 			continue
 		var slider := node as SynthSlider
+		if slider.has_node("MusicVolumeBinding"): continue
 		count += 1
 		var parameter: StringName = slider.get_node("ParameterBinding").parameter
 		assert(slider.grab_area.global_position.is_equal_approx(slider.handle.global_position))
@@ -44,30 +45,30 @@ func _run() -> void:
 		var middle := lerpf(slider.minimum, slider.maximum, 0.3)
 		instrument.set_parameter(parameter, middle)
 		assert(is_equal_approx(slider.value, middle))
-	assert(count == 10)
+	assert(count == 9)
 	var volume := instrument.get_node("Volume/content/SliderLarge") as SynthSlider
 	var mirror := load("res://scenes/controls/slider_large.tscn").instantiate() as SynthSlider
-	var binding := SynthParameterBinding.new()
-	binding.parameter = &"output_gain"
+	var binding := preload("res://scripts/synth/music_volume_binding.gd").new()
 	mirror.add_child(binding)
 	instrument.add_child(mirror)
 	var volume_events: Array = []
-	instrument.watch_parameter(&"output_gain", func(value): volume_events.append(value))
+	var music_volume = preload("res://scripts/synth/music_volume.gd")
+	music_volume.watch_volume(func(value): volume_events.append(value))
 	var before := changes
 	mirror.set_value(0.25, true)
-	assert(changes == before + 1)
+	assert(changes == before)
 	assert(is_equal_approx(volume.value, 0.25))
 	assert(volume.label.text == "25 %")
 	instrument.set_parameter(&"filter_cutoff_hz", 440.0)
 	assert(volume_events.size() == 2) # Initial value plus the volume edit only.
-	instrument.set_parameter(&"output_gain", 9.0)
-	assert(instrument.patch.output_gain == 1.0)
+	music_volume.set_volume(9.0)
+	assert(music_volume.get_volume() == 1.0)
 	assert(mirror.value == 1.0)
-	instrument.set_parameter(&"output_gain", NAN)
-	assert(instrument.patch.output_gain == 1.0)
+	music_volume.set_volume(NAN)
+	assert(music_volume.get_volume() == 1.0)
 	var snapshot := instrument.patch.duplicate(true) as SynthPatch
 	volume.set_value(0.5, true)
-	assert(snapshot.output_gain == 1.0)
+	assert(snapshot.output_gain == 0.5)
 	var independent := SynthInstrument.new()
 	independent.audio_enabled = false
 	root.add_child(independent)
@@ -239,6 +240,7 @@ func _check_midi_button(instrument: SynthInstrument) -> bool:
 	assert(instrument.engine.is_midi_playing()) # Small tracking jitter does not stop playback.
 	finger.global_position = away
 	await _settle()
+	await create_timer(area.release_delay + 0.05).timeout
 	finger.global_position = contact
 	await _settle()
 	assert(not instrument.engine.is_midi_playing() and not button.active)
@@ -267,8 +269,8 @@ func _check_touch(instrument: SynthInstrument) -> bool:
 	assert(instrument.patch.filter_enabled != initial)
 	await _settle()
 	assert(instrument.patch.filter_enabled != initial) # Holding does not repeat.
-	# Crossing the activation edge without leaving the outer area is not a new press.
-	first.global_position += control.global_basis.x * 0.021
+	# Pushing through the activation area stays inside the deeper release area.
+	first.global_position -= control.global_basis.z * 0.02
 	await _settle()
 	assert(area._fingers.is_empty())
 	assert(area.release_area.get_overlapping_areas().has(first))
@@ -284,6 +286,7 @@ func _check_touch(instrument: SynthInstrument) -> bool:
 	assert(instrument.patch.filter_enabled != initial)
 	second.global_position += Vector3(1, 0, 0)
 	await _settle()
+	await create_timer(area.release_delay + 0.05).timeout
 	first.global_position = area.global_position
 	await _settle()
 	assert(instrument.patch.filter_enabled == initial) # Exit and reentry rearm.
@@ -293,6 +296,7 @@ func _check_touch(instrument: SynthInstrument) -> bool:
 	assert(instrument.patch.filter_enabled == initial) # Tracking recovery inside does not toggle.
 	first.global_position += Vector3(1, 0, 0)
 	await _settle()
+	await create_timer(area.release_delay + 0.05).timeout
 	assert(area._armed)
 	first.global_position = area.global_position
 	await _settle()

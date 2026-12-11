@@ -85,6 +85,22 @@ func _run() -> void:
 	zone.free()
 	origin.free()
 
+	var sounds = SynthControlFeedback.SOUNDS
+	var saved_sounds := {}
+	for slot in ["button_press", "switch_toggle", "slider_move", "key_press", "key_release"]:
+		saved_sounds[slot] = sounds.get(slot)
+		sounds.set(slot, null)
+	var silent := SynthControlFeedback.new()
+	root.add_child(silent)
+	silent.click(&"button")
+	check(silent.play_count == 0 and not silent.playing, "An empty WAV slot must be silent")
+	silent.free()
+	# Use an existing imported WAV as a test fixture; no samples are generated.
+	var fixture := load("res://assets/audio/unlock_complete.wav") as AudioStreamWAV
+	for slot in saved_sounds:
+		sounds.set(slot, fixture)
+	check(SynthControlFeedback.sound_for(&"unknown") == null, "Unknown sound kinds must be silent")
+
 	var button := load("res://scenes/controls/push_button.tscn").instantiate() as SynthButton
 	root.add_child(button)
 	button.set_active(true)
@@ -92,6 +108,7 @@ func _run() -> void:
 	button.press()
 	var button_sound := button.get_node("ControlSound") as SynthControlFeedback
 	check(button_sound.play_count == 1 and button_sound.stream != null, "Button press must click")
+	check(button_sound.stream == fixture and is_equal_approx(button_sound.pitch_scale, 1.0), "Buttons play the assigned WAV at original pitch")
 	button.press()
 	check(button_sound.play_count == 2 and button.get_children().filter(func(n): return n is SynthControlFeedback).size() == 1, "Button must reuse its sound player")
 	button.free()
@@ -113,28 +130,38 @@ func _run() -> void:
 	var slider_sound := slider.get_node("ControlSound") as SynthControlFeedback
 	check(slider_sound.play_count == 1, "Slider movement must sound")
 	slider.set_value(0.3, true)
-	check(slider_sound.play_count == 1, "Rapid slider updates must be throttled")
-	# Advance the monotonic cooldown explicitly; headless SceneTree delta can
-	# advance faster than wall time during the first frames.
-	slider_sound._last_slide_ms -= 80
-	slider.set_value(0.201, true)
-	check(slider_sound.play_count == 1, "Tiny slider jitter must be silent")
+	check(slider_sound.play_count == 1 and slider_sound.playing, "Movement must sustain one loop without restarting")
+	check(slider_sound.stream is AudioStreamWAV and slider_sound.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "Slider must loop its assigned WAV")
+	slider.set_value(0.30001, true)
+	check(slider_sound.play_count == 1, "Tiny slider jitter must not restart the loop")
+	slider_sound._process(0.08)
+	check(not slider_sound.playing, "Slider loop stops when movement updates cease")
 	slider.set_value(0.5, true)
-	check(slider_sound.play_count == 2, "Continued slider movement must sound after cooldown")
+	check(slider_sound.play_count == 2, "Movement restarts the loop after a pause")
+	slider.grab_area.released.emit()
+	check(not slider_sound.playing, "Releasing the slider stops the WAV immediately")
 	slider.free()
-	for kind in [&"button", &"switch", &"slider"]:
+	for kind in [&"button", &"switch", &"slider", &"key_press", &"key_release"]:
 		var sample := SynthControlFeedback.sound_for(kind)
-		check(sample == SynthControlFeedback.sound_for(kind), "Click resources should be shared")
-		check(sample.get_length() > 0.01 and sample.get_length() < 0.04, "Click duration must be short")
-		var peak := 0
-		for i in sample.data.size() / 2: peak = maxi(peak, absi(sample.data.decode_s16(i * 2)))
-		check(peak > 1000 and peak < 32767, "Click samples must be audible and not clip")
+		check(sample == fixture and sample == SynthControlFeedback.sound_for(kind), "Controls share assigned imported WAV resources")
 
 	# Exercise discovery on the actual scene, not just manually supplied hands.
 	var main: Node = load("res://scenes/synthesizer.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
 	await process_frame
+	var keys := main.find_children("*", "Node3D", true, false).filter(func(n): return n is SynthKeyboardKey)
+	check(not keys.is_empty(), "Keyboard fixture must contain keys")
+	var key := keys[0] as SynthKeyboardKey
+	key._press()
+	var key_sound := key.get_node("ControlSound") as SynthControlFeedback
+	check(key_sound.play_count == 1 and key_sound.stream == fixture, "Keyboard press plays assigned WAV")
+	key._press()
+	check(key_sound.play_count == 1, "Held keyboard key must not repeat its click")
+	key._release()
+	check(key_sound.play_count == 2, "Keyboard release plays assigned WAV")
+	key._release()
+	check(key_sound.play_count == 2, "Repeated release must stay silent")
 	var tutorials: Array = main.find_children("*", "Node3D", true, false).filter(func(n): return n is SynthTutorial)
 	check(tutorials.size() == 1, "Actual main scene must contain tutorial")
 	var tutorial := tutorials[0] as SynthTutorial
@@ -163,6 +190,7 @@ func _run() -> void:
 		check(tutorial._unlocked_modules.has(module_name), "Actual scene tracker hold failed: " + module_name)
 		check(tutorial.instrument.get_node(module_name + "/content").visible, "Actual scene module remained hidden: " + module_name)
 		actual_detector.hand_tracker = previous_tracker
+	for slot in saved_sounds: sounds.set(slot, saved_sounds[slot])
 	main.free()
 	await process_frame
 	var report := {"passed": failures.is_empty(), "checks": checks, "failures": failures, "real_tracker_path_tested": true, "quest_runtime_tested": false}

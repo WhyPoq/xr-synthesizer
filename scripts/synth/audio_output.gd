@@ -2,6 +2,7 @@ class_name SynthAudioOutput
 extends AudioStreamPlayer3D
 
 const AudioWorker = preload("res://scripts/synth/audio_worker.gd")
+const MusicVolume = preload("res://scripts/synth/music_volume.gd")
 
 var engine: SynthEngine
 var _worker: RefCounted
@@ -11,6 +12,8 @@ var _last_underruns: int = 0
 
 func _init() -> void:
 	max_db = 0.0
+	MusicVolume.ensure_bus()
+	bus = MusicVolume.BUS_NAME
 
 
 func start(synth_engine: SynthEngine) -> void:

@@ -18,6 +18,7 @@ func exercise_button(tutorial: SynthTutorial, step: int, name: String, finger: N
 	var button := tutorial.get_node("content/" + name) as SynthButton
 	var motion := button.get_node("Motion") as ControlMotion
 	var touch := button.get_node("TouchArea") as ControlTouchArea
+	await create_timer(touch.release_delay + 0.05).timeout
 	var start: Vector3 = motion.target.position
 	touch.touch(finger)
 	await create_timer(0.08).timeout
@@ -66,13 +67,13 @@ func _run() -> void:
 	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 0))
 	tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, 7))
 	check(not instrument.patch.filter_enabled and instrument.patch.envelope_enabled, "Pluck's explicit filter-OFF instruction must override module defaults")
-	check(tutorial.body_label.font_size >= 36 and tutorial.body_label.pixel_size >= 0.00022, "Tutorial body text was not enlarged")
+	check(tutorial.body_label.font_size >= 28 and tutorial.body_label.pixel_size >= 0.00022, "Pluck body must stay readable with hint space reserved")
 	check(is_equal_approx(tutorial.get_node("Display").position.z, 0.11095), "Text is not close to the glass")
 	for name in ["ButtonLeft", "ButtonHint", "ButtonListen", "ButtonRight"]:
 		var label: Label3D = tutorial.get_node("content/" + name + "/ActionLabel")
 		check(is_equal_approx(label.global_position.z, tutorial.body_label.global_position.z), name + " action label is floating away from the screen")
 		check(label.font_size >= 30, name + " action label was not enlarged")
-	for index in [2, 5, 7, 8, 9, 10]:
+	for index in [2, 5, 7]:
 		tutorial.go_to_step(SynthTutorialTestHelpers.lesson_index(tutorial, index))
 		var question := tutorial.body_label.text
 		var title := tutorial.title_label.text

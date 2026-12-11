@@ -1,3 +1,8 @@
 [gd_resource type="AudioBusLayout" format=3 uid="uid://5u6eb38bx5ob"]
 
 [resource]
+bus/0/name = &"Master"
+bus/0/volume_db = 0.0
+bus/1/name = &"Music"
+bus/1/volume_db = 0.0
+bus/1/send = &"Master"
