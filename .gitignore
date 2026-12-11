@@ -8,3 +8,14 @@ android/*
 !assets/audio/slider_loop.wav.import
 *.apk
 *.zip
+
+# Local documentation and development checks
+/docs/
+/tests/
+
+# Generated validation reports, logs, and editor backups
+/*_validation.json
+*.log
+*.tmp
+*.TMP
+*.bak

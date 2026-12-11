@@ -1,6 +1,0 @@
-[gd_resource type="Resource" script_class="SynthMidiData" format=3 uid="uid://dsn5wxohubv3c"]
-
-[ext_resource type="Script" uid="uid://bb7qs5nj3okki" path="res://scripts/synth/midi_data.gd" id="1_qdu1q"]
-
-[resource]
-script = ExtResource("1_qdu1q")

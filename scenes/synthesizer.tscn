@@ -235,7 +235,7 @@ transform = Transform3D(0.9961947, 0, -0.08715574, 0, 1, 0, 0.08715574, 0, 0.996
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6439603, 0.03717336, 0.0015273988)
 
 [node name="PlayPanel" parent="content/Synth" unique_id=565741454 node_paths=PackedStringArray("instrument", "tutorial") instance=ExtResource("22_play_panel")]
-transform = Transform3D(-0.05204518, 0.21396104, 0.975455, 0.040177938, 0.9764363, -0.21203268, -0.99783623, 0.028156485, -0.059415333, -0.5441253, -0.19643083, 0.59324986)
+transform = Transform3D(-0.05204518, 0.21396104, 0.975455, 0.040177938, 0.9764363, -0.21203268, -0.99783623, 0.028156485, -0.059415333, -0.5441253, -0.17305464, 0.59324986)
 instrument = NodePath("..")
 tutorial = NodePath("../../TutorialScreen")
 
