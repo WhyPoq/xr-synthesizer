@@ -1,5 +1,7 @@
 # XR Synthesizer
 
+The game icon is AI-generated using ChatGPT image generation.
+
 **Name:** Konstantin Skliar
 
 **Student Number:** D23125128
@@ -160,6 +162,7 @@ Control scripts are in `scripts/controls/`; the keyboard script is in
 
 | Asset/location | Description | Source |
 | --- | --- | --- |
+| `assets/icons/icon.png` | Game icon used in Godot and the Android launcher. | AI-generated using ChatGPT image generation |
 | `scenes/synthesizer.tscn` | Places the instrument panels, keyboard, tutorial, and tracked hands. |Adapted from [Godó Hands](https://github.com/skooter500/hands) |
 | `scenes/controls/`, `scenes/modules/` | Assemble models, collision areas, labels, lights, and parameter bindings. | Self created |
 | `scenes/tutorial/module_unlock_zone.tscn` | Glass cube, outline, progress text, and unlock audio players. | Codex-assisted |
