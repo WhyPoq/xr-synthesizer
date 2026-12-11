@@ -19,3 +19,8 @@ android/*
 *.tmp
 *.TMP
 *.bak
+
+# Local release outputs and signing credentials
+/builds/
+/.local/
+*.keystore

@@ -13,7 +13,7 @@ config_version=5
 config/name="Synthesizer tutorial"
 run/main_scene="uid://cxfr8htf84tg0"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="uid://yc1t54fvuixj"
+config/icon="res://assets/icons/icon.png"
 
 [audio]
 
@@ -36,10 +36,6 @@ enabled=PackedStringArray("res://addons/godot-xr-tools/plugin.cfg")
 [global_group]
 
 finger_tip=""
-
-[gui]
-
-theme/custom_font="uid://cit1v1hi7n43q"
 
 [layer_names]
 
